@@ -4,6 +4,19 @@
 
 A prompt must fail review if it contradicts a hard user requirement, names an unverified skill as installed, relies on an unavailable capability without fallback, authorizes actions outside scope, requires fabricated evidence, or leaves the requested deliverable unspecified. For prompt-only requests, executing the downstream project is also a failure. Resolve each hard gate before output or disclose an unresolved blocker.
 
+## Mandatory capability coverage audit
+
+For agent workflows, audit the coverage ledger from skill-discovery.md independently of the numerical rubric. For software, use every applicable row of software-engineering.md (including each material language). Before returning the prompt:
+
+1. Confirm the chosen selection profile and every required/conditional capability with its applicability decision. Missing required rows fail the audit.
+2. Confirm verified availability and compatible scope of every selected skill. For every required capability with an applicable specialist, require selection or an evidenced equivalent; generic fallback is not a justification for excluding a distinct compatible specialist. If body access is incomplete, preserve the relevant provisional selection and require downstream inspection.
+3. Check specialist exclusions against concrete instructions, outputs and checks. A broad framework name, a closed API contract, context cost, or a desire for fewer skills is not sufficient evidence of equivalence. If uncertain, retain complementary candidates or report a genuine conflict.
+4. Match each selected skill to an explicit load directive in the master prompt, phase, contribution, and deliverable/check. Summary-only mentions fail. Verify order: governing skills first, design before coding, test-first before changes if selected, review before final evidence. Resolve approval conflicts without silently overriding instructions.
+5. For every uncovered capability, require an actionable fallback or explicitly disclose the unresolved gap and affected deliverable. Incomplete discovery is not confirmed absence. Never claim full specialist coverage when gaps remain.
+6. For new software, require an architecture artifact (module tree, responsibilities, dependency direction, interfaces, rationale and testing boundaries), language-specific work, code-quality pass and actual verification. No artificial architecture for small edits. For existing software, verify fit with the current structure.
+
+Revise any silent omission before output. An honest unresolved gap may still yield a useful prompt but cannot be reported as fully covered. For Balanced/Comprehensive output, show a compact capability-to-skill/fallback mapping, material exclusions and discovery status. If the user requests prompt-only, keep actionable directives and essential gaps within the prompt.
+
 ## Rubric
 
 Score each dimension from 0 to 2: 0 missing/incorrect, 1 incomplete or ambiguous, 2 specific and actionable. Use N/A only if a dimension truly does not apply; exclude it from the denominator.
@@ -13,12 +26,14 @@ Score each dimension from 0 to 2: 0 missing/incorrect, 1 incomplete or ambiguous
 | Intent fidelity | Every material requirement preserved, no invented scope. |
 | Context grounding | Facts, assumptions, data sources and unknowns separated. |
 | Skill grounding | Exact verified names, phase mapping and relevant contribution, or honest no-inventory fallback. |
+| Capability coverage | Required dimensions mapped to evidenced specialists or explicit fallbacks/gaps; omissions justified. |
+| Engineering design (when applicable) | Proportional architecture, module responsibilities, dependency direction, language quality and review gates. |
 | Strategy fit | Minimal effective techniques with correct runtime assumptions. |
 | Actionability | Clear work sequence, handoffs and constraints; no contradictory gates. |
 | Output contract | Deliverables, format, and material acceptance criteria explicit. |
 | Verification | Evidence-based checks and honest completion/failure reporting. |
 | Safety and robustness | Appropriate permissions, untrusted-data handling, edge cases and bounded loops. |
-| Efficiency | No redundant skills, unnecessary stages, repeated text or irrelevant context. |
+| Efficiency | No demonstrably redundant skills, unnecessary stages, repeated text or irrelevant context; complementary specialization retained. |
 
 For substantial prompts target at least 85% of applicable points and all hard gates passing; revise the weakest areas once or twice. This is an internal design heuristic, not measured downstream task accuracy. Report scores only when requested and distinguish static review from actual test runs.
 

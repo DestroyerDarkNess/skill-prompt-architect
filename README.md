@@ -1,10 +1,10 @@
 # Skill Prompt Architect
 
-**v2.0.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
+**v2.1.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
 
 ## Installation
 
-Install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
+After publishing this version to the repository, install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
 
 ### Quick Installation
 
@@ -116,9 +116,31 @@ For example:
 
 > Improve this prompt for generating jewelry product images from references while preserving the piece's design and materials. Do not generate the images yet.
 
-The skill identifies your available capabilities, selects prompt engineering methods, and produces a ready-to-use **Master Prompt**, followed by the selected skills and relevant gaps.
+The skill identifies your available capabilities, selects prompt engineering methods, and produces a ready-to-use **Master Prompt**, followed by the selected skills, coverage map and relevant gaps. Skills are selected for downstream activation, not claimed to have been executed.
 
 It does not execute the underlying task or install other skills. Output adapts to the language of your request; internal instructions are in English to preserve portability across agents.
+
+## Selection Profiles
+
+| Profile | Default use | Behavior |
+| --- | --- | --- |
+| Minimal | Small edits, simple tasks | Cover material capabilities without unnecessary stages. |
+| Balanced | Normal features and multi-step work | Match specialists independently to material capabilities. |
+| Comprehensive | New software, complex integrations, substantial redesign | Assess all applicable engineering dimensions, retain complementary specialists, audit exclusions and activate progressively. |
+
+For example:
+
+> Create a prompt for a new Python/FastAPI REST API. Use Comprehensive coverage, including language, ecosystem, framework, architecture, modularity, code quality, testing and review. Execute immediately after a short design plan.
+
+The profile is selected automatically unless you specify one. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+
+## What's New in v2.1.0
+
+- Replaced global skill-count minimization with coverage-first selection and evidence-based redundancy checks.
+- Added a dedicated software engineering playbook with 22 capability dimensions, including independent architecture, modularity, language, ecosystem, framework and quality checks.
+- Added a mandatory design gate for new software: architecture rationale, module responsibilities, dependency direction, interfaces and test boundaries. Immediate execution does not require an extra approval wait.
+- Added explicit progressive skill activation, independent code review and a coverage audit that cannot be waived by a high prompt-quality score.
+- Added regression scenarios for the Python/FastAPI case and other stacks; fixed the validator for GitHub installation commands.
 
 ## Features
 
@@ -149,6 +171,7 @@ skill-prompt-architect/
 │           ├── context-agents.md
 │           ├── evaluation.md
 │           ├── domain-playbooks.md
+│           ├── software-engineering.md
 │           └── sources.md
 └── tests/
     ├── validate.py
@@ -176,9 +199,9 @@ On Windows:
 py -3 tests/validate.py
 ```
 
-This check verifies frontmatter, references, technique coverage, and required files. No third-party Python dependencies are required.
+This check verifies frontmatter, references, all 18 technique entries, engineering capability dimensions, coverage-audit directives, and GitHub installation commands. No third-party Python dependencies are required.
 
-The cases in `tests/scenarios.md` are manual behavioral tests to run in your agent against controlled inventories; they do not represent previously measured LLM results.
+The cases in `tests/scenarios.md` are manual behavioral regression tests to run in your agent against controlled inventories; they do not represent previously measured LLM results. The validator cannot prove that an LLM will follow the instructions.
 
 To inspect the skills available in this repository without installing them:
 

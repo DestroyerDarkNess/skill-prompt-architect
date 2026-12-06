@@ -22,15 +22,15 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 [Specify expected observations and handling of missing information.]
 
 ## Phase 2 — Planning and architecture
-[Select architecture, define steps and acceptance criteria appropriate to the task.]
+[Load selected planning, architecture, modularity and contract specialists before design. Specify architecture artifact: rationale, module tree, responsibilities, dependency direction, interfaces, composition and test boundaries as applicable. Define ordered steps and acceptance criteria.]
 [Plan-first approval gate only when applicable; otherwise proceed within authorization.]
 
 ## Phase 3 — Stack and domain implementation
-[Perform task-specific work with relevant skills, constraints and handoffs.]
+[Load language, ecosystem, framework, quality and other selected specialists before their dependent work. Load test-first guidance before implementation if selected. For each selected skill, identify its distinct contribution and expected artifact/check. Perform work within constraints and handoffs.]
 
 ## Phase 4 — Execution, testing and verification
 [Run appropriate checks or evaluate the deliverable; repair failures within a bounded budget.]
-[Use verified review/verification skills where appropriate.]
+[Load selected test/review/verification skills before their checks. Review code/design, correct findings, then execute final checks and report observed evidence.]
 
 # Output contract
 [Exact artifacts, formats, paths or schemas where known.]
@@ -38,3 +38,5 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 ```
 
 For a simple non-agent task, collapse to objective, input, constraints and output/check. For a prompt that should output only JSON or another exact format, define the schema and do not require a separate prose report. For an existing repository, instruct the downstream agent to discover real paths and commands rather than inventing them. For external research, specify sources and citation requirements. For examples, insert original or user-supplied demonstrations only when necessary; keep examples clearly separate from current input.
+
+Before rendering, reconcile the scaffold with the capability ledger: every selected skill must be explicitly activated at the right point, with a contribution and check; every required capability must have coverage or an explicit fallback/gap. Outside the prompt, report profile, selected skills, coverage and material exclusions unless the user requests prompt-only.

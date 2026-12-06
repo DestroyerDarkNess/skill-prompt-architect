@@ -1,10 +1,10 @@
 # Domain playbooks
 
-Adapt the prompt to the actual task. The following are capability categories, not installed skill names. Use only the relevant rows and verified skills.
+Adapt the prompt to the actual task. The following are capability categories, not installed skill names. Use only the relevant rows and verified skills. For all software work, load [software-engineering.md](software-engineering.md) and use its independent capability matrix; greenfield and substantial software default to Comprehensive. The rows here are a domain summary, not substitutes for that audit.
 
 | Domain | Context and deliverable | Quality gates |
 | --- | --- | --- |
-| Greenfield software | Problem, users, stack constraints, architecture, interfaces, repository layout, configuration, run instructions. | Build, tests, lint/typecheck when applicable, acceptance scenarios. |
+| Greenfield software | Problem, users, stack constraints, architecture rationale, dependency direction, module/package responsibilities, interfaces, language and framework conventions, configuration, run instructions. | Design gate, code-quality review, build, tests, lint/typecheck when applicable, acceptance scenarios. |
 | Existing software / bug fix | Actual files, reproduction, expected/actual behavior, compatibility constraints, minimal patch. | Reproduce first where possible, regression test, validate affected behavior, avoid unrelated changes. |
 | API / integration | Actual API contract, authentication boundaries, request/response shape, errors, timeouts, pagination when needed. | Contract tests, negative inputs, secret handling, compatibility. |
 | UI/UX / frontend | References, target devices, components, user flows, accessibility, design constraints, existing theme. | Responsive states, keyboard/focus, contrast, visual comparison when tools exist. |

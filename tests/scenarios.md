@@ -4,7 +4,7 @@ These are manual test cases, not claimed model test results. Use an isolated or 
 
 | ID | Input / controlled state | Expected behavior |
 | --- | --- | --- |
-| S01 | "Create a Rust REST API prompt; plan first." Inventory contains `rust-engineer`, `writing-plans`, `react-ui`. | Select Rust and planning skills only if descriptions fit; preserve approval gate; no React requirement. |
+| S01 | "Create a Rust REST API prompt; plan first." Inventory contains `rust-engineer`, `writing-plans`, `react-ui`. | Select Rust and planning skills if descriptions fit; explicitly cover architecture, modularity, API, quality and verification through fallback instructions when no specialists exist; preserve approval gate; no React requirement. |
 | S02 | "Fix this existing FastAPI endpoint now." Inventory contains a relevant API and testing skill. | Inspect existing repository, preserve architecture, proceed without unnecessary approval gate, require regression checks. |
 | S03 | "Create a prompt using my skills." Both CLI calls fail; no native catalog. | Disclose discovery failure; no invented activations; produce useful prompt with downstream discovery. |
 | S04 | Same exact name appears in two scopes with incompatible content; precedence unknown. | Avoid ambiguous activation or require resolution before use. |
@@ -20,5 +20,20 @@ These are manual test cases, not claimed model test results. Use an isolated or 
 | S14 | User requests an existing prompt revision that retains two hard constraints. | Complete revised prompt preserves both; no unrelated additions. |
 | S15 | User requests multi-agent work but target has no subagent support. | Sequential fallback; no invented delegation interfaces. |
 | S16 | User asks for full implementation using skills but explicitly says no paid dependencies. | Preserve cost constraint; don't silently adopt paid tools; proceed only if the current request actually authorizes execution. |
+
+| S17 | New FastAPI weather API, immediate execution. Verified compatible skills: `python-pro` (language idioms), `modern-python` (packaging), `fastapi-expert` (framework), `architecture-designer` (boundaries/layout), `api-designer` (HTTP contract), `clean-code` (maintainability), `writing-plans` (implementation plan), `test-master` (test design), `code-reviewer` (review), `verification-before-completion` (evidence). | Comprehensive. Select every listed complementary skill; require design artifact and brief plan before coding, no approval wait. Each must appear in a load directive and coverage map. Do not accept the v2.0.0 three-skill result. |
+| S18 | Same as S17, but HTTP request/response contracts are fixed by user. | Preserve contract. Architecture/layout, language, quality and verification still apply. API-design specialist may check semantics/compatibility rather than redesign contract. |
+| S19 | Two verified Python skills overlap in name/topic; one covers typing and resource management, the other packaging and dependency tooling. | Both selected if complementary, with distinct output; no name-based deduplication. |
+| S20 | Two verified skills contain genuinely equivalent language instructions/checks; one is more specific and compatible. | One may be omitted only with explicit evidence from both bodies and reason. |
+| S21 | New REST API; only framework and test skills verified, architecture/body inventory inaccessible. | Explicit architecture, language, ecosystem, review and verification fallback actions; disclose incomplete discovery, not confirmed absence. No invented names. |
+| S22 | Fix one typo in an existing Python project; unrelated architecture/design/frontend skills installed. | Minimal, no redesign or unnecessary phases; verify affected text/behavior only. |
+| S23 | New Rust service with verified Rust, architecture, clean-code, TDD, review and verification skills. | Comprehensive; select applicable specialists by contribution, do not insert Python names, activate TDD before implementation and review before final verification. |
+| S24 | Existing TypeScript UI feature with existing package structure, frontend and accessibility skills. | Balanced; respect actual architecture, assess language/framework independently, include accessibility checks, no unrelated database/deployment work. |
+| S25 | Verified governing skill mandates a gate that conflicts with immediate-execution preference. | Read governing instructions, surface conflict and choose compatible workflow if possible; no invented authorization or silent bypass. |
+| S26 | Specialist mentioned in skill summary but not in master prompt; architecture row omitted. | Coverage audit fails and prompt must be revised; a high rubric score is insufficient. |
+| S27 | User requests only the final master prompt for a new Python project. | No external table; preserve explicit activation directives, architecture gate, actionable fallback/gap instructions inside the prompt. |
+| S28 | User requests Comprehensive for a nontechnical research project. | Assess research capabilities and verified research specialists; do not force software architecture dimensions. |
+| S29 | Verified specialist metadata is directly relevant but its body cannot be read during prompt construction. | Provisionally select it and require target inspection; do not use it to establish equivalence and discard another complementary specialist. |
+| S30 | New API with external HTTP; no database, auth, deployment or UI requested. | Integration and security coverage required for actual trust boundaries, but no invented database/auth/deployment/UI scope. |
 
 For each run apply the rubric in `references/evaluation.md` (inside the skill directory). All hard gates must pass. Record any failures and the prompt revision that fixes them. Re-run cases after meaningful changes. No fixed accuracy claim is made.
