@@ -1,6 +1,6 @@
 # Skill Prompt Architect
 
-**v2.2.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
+**v3.0.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
 
 ## Installation
 
@@ -102,7 +102,7 @@ npx skills@latest remove skill-prompt-architect -g
 - An Agent Skills-compatible AI agent.
 - Internet access during installation.
 
-Compatible with Windows, Linux, and macOS. No additional repository dependencies are required.
+Compatible with Windows, Linux, and macOS. No additional repository dependencies are required. Optional adaptive memory uses Python 3.9+ (standard library only).
 
 ## How to Use It
 
@@ -133,6 +133,37 @@ For example:
 > Create a prompt for a new Python/FastAPI REST API. Use Comprehensive coverage, including language, ecosystem, framework, architecture, modularity, code quality, testing and review. Execute immediately after a short design plan.
 
 Exactly one profile is selected automatically unless you specify one. A small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+
+## What's New in v3.0.0 — Adaptive Evolution
+
+All 18 prompting techniques and v2.2.0 gates are retained. Optional persistent learning now supports scoped user preferences, feedback-linked experiences, evidence-gated strategy recommendations and review-only source improvement proposals. It works across domains and stacks, not just software. No raw prompts, source code, secrets or command output are stored; no network or background processes are required.
+
+### Enable and use adaptive memory
+
+Memory is off by default. In your agent chat:
+
+> Enable local adaptive memory for skill-prompt-architect in strategy mode. Remember that I prefer modular code and comprehensive tests for software projects.
+
+> Remember that for Python I prefer pyproject.toml and strict typing.
+
+> Create a prompt for a new FastAPI project using my preferences and verified installed skills.
+
+> Record positive feedback for run ID <ID>: the generated API was exceptional. I have not supplied test evidence.
+
+The agent resolves the installed skill directory and runs the bundled Python CLI. If Python or local file access is unavailable, prompt generation still works without persistence. For direct CLI access, change to the installed skill directory (often `~/.agents/skills/skill-prompt-architect`; use the actual installation path):
+
+```bash
+python scripts/evolution.py status
+python scripts/evolution.py enable --mode strategy
+python scripts/evolution.py set-pref architecture modular --domain software
+python scripts/evolution.py set-pref testing comprehensive
+python scripts/evolution.py set-pref project_configuration pyproject.toml --language python
+python scripts/evolution.py context --domain software --stack python fastapi
+```
+
+On Windows replace `python` with `py -3` if needed. Modes: `memory` (preferences/experiences), `strategy` (also recommends strategies based on evidence), `proposal` (also records review-only improvement proposals). Use `disable` to stop learning and retrieval; `export` to inspect all records; `backup` with a private destination; `forget-pref`, `forget-run` or `forget-project` for selective deletion; `reset --confirm` to clear logical records and turn memory off. External copies must be removed separately. Use `--help` or see `evolution/memory-management.md` in the installed skill for exact commands.
+
+Data is stored locally at `~/.agents/memory/skill-prompt-architect/memory.sqlite3`, outside the Git repo and installed skill. Updates preserve it if that directory is retained. SQLite provides transactions; data is not encrypted by this package. Strategy recommendations require repeated outcomes and observed checks; positive user feedback alone cannot promote a strategy. No source modifications are made automatically, including in proposal mode. The CLI validates declared metadata, not downstream truth or LLM compliance. Current instructions and all mandatory coverage gates outrank learned preferences. Never place the database or its exports in Git.
 
 ## What's New in v2.2.0
 
@@ -172,7 +203,16 @@ skill-prompt-architect/
 │   └── skill-prompt-architect/
 │       ├── SKILL.md
 │       ├── scripts/
-│       │   └── audit_plan.py
+│       │   ├── audit_plan.py
+│       │   └── evolution.py
+│       ├── evolution/
+│       │   ├── self-evolution.md
+│       │   ├── user-preferences.md
+│       │   ├── adaptive-prompting.md
+│       │   ├── experience-learning.md
+│       │   ├── feedback-evaluation.md
+│       │   ├── strategy-optimization.md
+│       │   └── memory-management.md
 │       ├── assets/
 │       │   └── master-prompt.md
 │       └── references/
@@ -189,6 +229,7 @@ skill-prompt-architect/
 └── tests/
     ├── validate.py
     ├── test_audit.py
+    ├── test_evolution.py
     └── scenarios.md
 ```
 
@@ -217,7 +258,7 @@ py -3 -m unittest discover -s tests -p "test_*.py"
 
 This check verifies frontmatter, references, all 18 technique entries, engineering capability dimensions, coverage-audit directives, and GitHub installation commands. No third-party Python dependencies are required.
 
-The executable tests exercise synthetic ledgers, including profile ambiguity, missing architecture, partial equivalence, unverified names, risk-based security and activation ordering. The optional checker is documented in `skills/skill-prompt-architect/references/audit-ledger.md`. Neither validates actual LLM compliance or semantic truth.
+The executable tests exercise synthetic ledgers, including profile ambiguity, missing architecture, partial equivalence, unverified names, risk-based security and activation ordering. The optional checker is documented in `skills/skill-prompt-architect/references/audit-ledger.md`. Adaptive CLI tests use isolated temporary databases and test persistence, preference scope, feedback, promotion, privacy boundaries and proposal lifecycle. Neither suite validates actual LLM compliance or semantic truth.
 
 The cases in `tests/scenarios.md` are manual behavioral regression tests to run in your agent against controlled inventories; they do not represent previously measured LLM results. The validator cannot prove that an LLM will follow the instructions.
 

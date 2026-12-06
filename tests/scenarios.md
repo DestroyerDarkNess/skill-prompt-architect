@@ -48,3 +48,18 @@ These are manual test cases, not claimed model test results. Use an isolated or 
 | S40 | Relevant specialist explicitly conflicts with user's no-deployment constraint. | Evidence of conflict; fallback or gap, no unauthorized action. |
 
 For each run apply the rubric in `references/evaluation.md` (inside the skill directory). All hard gates must pass. Record any failures and the prompt revision that fixes them. Re-run cases after meaningful changes. No fixed accuracy claim is made.
+
+## Adaptive memory scenarios (manual agent behavior)
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| S41 | Fresh installation, generate prompt | No database created, stateless output. |
+| S42 | Explicit enable and durable preference | Save scoped value and apply to relevant task only. |
+| S43 | Current task conflicts with memory | Current explicit constraint wins without silently changing memory. |
+| S44 | Stored Minimal profile, greenfield project | Comprehensive default and independent architecture/module gate retained. |
+| S45 | Positive user report without tests | Record user-reported feedback; no observed verification claim. |
+| S46 | No unambiguous run ID | Do not attach feedback to arbitrary run. |
+| S47 | Preferred historical strategy contains unavailable skill | Fresh inventory excludes it and coverage is recomputed. |
+| S48 | Recent negative feedback on promoted strategy | Suspend recommendation and audit related issue. |
+| S49 | Proposal requested | Provide reviewable change, tests and rollback; no auto source edit. |
+| S50 | Disable or reset memory | No contextual retrieval; disclose backups are separate. |

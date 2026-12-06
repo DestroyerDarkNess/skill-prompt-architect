@@ -4,3 +4,9 @@ __pycache__/
 Thumbs.db
 node_modules/
 .env
+
+# Local adaptive memory and backups must not be published.
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.db
