@@ -11,7 +11,7 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 [Explicit assumptions and unknowns, only when material.]
 
 # Requirements and boundaries
-[Mandatory deliverables, stack, constraints, exclusions, permissions.]
+[Mandatory deliverables, stack, constraints, exclusions, permissions. Define concrete contracts, defaults, boundaries and failure behavior when material; unresolved facts get a bounded discovery rule, not multiple vague choices.]
 [Non-goals and compatibility requirements.]
 
 # Skill activation and workflow
@@ -22,7 +22,7 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 [Specify expected observations and handling of missing information.]
 
 ## Phase 2 — Planning and architecture
-[Load selected planning, architecture, modularity and contract specialists before design. Specify architecture artifact: rationale, module tree, responsibilities, dependency direction, interfaces, composition and test boundaries as applicable. Define ordered steps and acceptance criteria.]
+[Load selected planning, architecture, codebase-design and contract specialists before their respective design activities; never substitute generic instructions for an available distinct specialist. Separate architecture decisions from package/module design, with depth proportional to scope. Specify architecture artifact: rationale, module tree, responsibilities, dependency direction, interfaces, composition and test boundaries as applicable. Define ordered steps and acceptance criteria.]
 [Plan-first approval gate only when applicable; otherwise proceed within authorization.]
 
 ## Phase 3 — Stack and domain implementation
@@ -34,7 +34,7 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 
 # Output contract
 [Exact artifacts, formats, paths or schemas where known.]
-[Evidence required, limitations and completion reporting.]
+[Observable acceptance checks for each material requirement, including negative cases; evidence required, limitations and completion reporting.]
 ```
 
 For a simple non-agent task, collapse to objective, input, constraints and output/check. For a prompt that should output only JSON or another exact format, define the schema and do not require a separate prose report. For an existing repository, instruct the downstream agent to discover real paths and commands rather than inventing them. For external research, specify sources and citation requirements. For examples, insert original or user-supplied demonstrations only when necessary; keep examples clearly separate from current input.

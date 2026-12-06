@@ -19,8 +19,8 @@ check(match and match.group(1) == SKILL.name and len(match.group(1)) <= 64, 'ski
 match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets)/[^)]+)\)', text)
-check(len(set(paths)) == 9, 'reference index coverage')
-check("version: '2.1.0'" in front, 'version metadata')
+check(len(set(paths)) == 10, 'reference index coverage')
+check("version: '2.2.0'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -31,7 +31,7 @@ for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'reference
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode' in readme, 'OpenCode GitHub install command')
-check('**v2.1.0**' in readme, 'README version')
+check('**v2.2.0**' in readme, 'README version')
 check('npx skills@latest list -g -a opencode' in readme, 'OpenCode verification command')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
@@ -54,12 +54,15 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in range(1, 31):
+for n in range(1, 41):
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
         if '://' not in link:
             check((file.parent / link).is_file(), f'broken relative link: {file.name}: {link}')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, coverage/activation/architecture gates, 30 regression scenario definitions.')
+check((SKILL / 'scripts/audit_plan.py').is_file(), 'ledger checker')
+check((SKILL / 'references/audit-ledger.md').is_file(), 'ledger contract')
+check((ROOT / 'tests/test_audit.py').is_file(), 'executable regression tests')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, coverage/activation/architecture gates, 40 regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')

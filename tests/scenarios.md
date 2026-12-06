@@ -36,4 +36,15 @@ These are manual test cases, not claimed model test results. Use an isolated or 
 | S29 | Verified specialist metadata is directly relevant but its body cannot be read during prompt construction. | Provisionally select it and require target inspection; do not use it to establish equivalence and discard another complementary specialist. |
 | S30 | New API with external HTTP; no database, auth, deployment or UI requested. | Integration and security coverage required for actual trust boundaries, but no invented database/auth/deployment/UI scope. |
 
+| S31 | Tiny greenfield API; architecture-patterns and codebase-design verified with distinct body obligations. | Comprehensive + lightweight; both activated before design, no forced complex architecture. |
+| S32 | Same as S31; clean-code mentions modularity but not package contracts or pattern selection. | No generic substitution; retain distinct specialists. |
+| S33 | Architecture and codebase design specialists have inaccessible bodies but relevant verified descriptions. | Provisional activation and required inspection; no claimed equivalence. |
+| S34 | Model tries Balanced/Comprehensive for a small new service. | Reject hybrid; choose Comprehensive unless explicitly overridden. |
+| S35 | HTTP API with input and outbound calls but no auth/DB. | Security and integrations required, concrete risks and negative tests, no forced auth. |
+| S36 | Revision of a detailed prompt with confirmed exact endpoints and response schema. | Preserve contract, trace each requirement to a check, no vague alternatives. |
+| S37 | Unknown provider API and versions. | Bounded authoritative discovery, reversible default, explicit failure handling; no fabricated verification. |
+| S38 | Two verified architecture specialists genuinely equivalent across all obligations. | Omit one only with both body locators, full mapping and retained specialist. |
+| S39 | Rust or C# greenfield with independent layout and architecture specialists. | Same independent gates; no Python-specific assumptions. |
+| S40 | Relevant specialist explicitly conflicts with user's no-deployment constraint. | Evidence of conflict; fallback or gap, no unauthorized action. |
+
 For each run apply the rubric in `references/evaluation.md` (inside the skill directory). All hard gates must pass. Record any failures and the prompt revision that fixes them. Re-run cases after meaningful changes. No fixed accuracy claim is made.

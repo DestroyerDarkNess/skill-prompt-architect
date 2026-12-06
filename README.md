@@ -1,6 +1,6 @@
 # Skill Prompt Architect
 
-**v2.1.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
+**v2.2.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
 
 ## Installation
 
@@ -132,7 +132,16 @@ For example:
 
 > Create a prompt for a new Python/FastAPI REST API. Use Comprehensive coverage, including language, ecosystem, framework, architecture, modularity, code quality, testing and review. Execute immediately after a short design plan.
 
-The profile is selected automatically unless you specify one. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+Exactly one profile is selected automatically unless you specify one. A small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+
+## What's New in v2.2.0
+
+- Enforces one selection profile and separates capability coverage from implementation depth.
+- Requires independent architecture and codebase-design specialist searches; partial overlap cannot justify omission.
+- Requires skill-body evidence for exclusions, provisional selection when inspection is unavailable, and risk-based security coverage.
+- Audits technical specificity, requirement traceability and pre-design activation without forcing complex architectures.
+- Adds a dependency-free optional ledger checker and executable regression tests for declared selection/activation consistency.
+- Preserves all 18 prompting techniques and v2.1.0 coverage dimensions.
 
 ## What's New in v2.1.0
 
@@ -162,6 +171,8 @@ skill-prompt-architect/
 ├── skills/
 │   └── skill-prompt-architect/
 │       ├── SKILL.md
+│       ├── scripts/
+│       │   └── audit_plan.py
 │       ├── assets/
 │       │   └── master-prompt.md
 │       └── references/
@@ -172,9 +183,12 @@ skill-prompt-architect/
 │           ├── evaluation.md
 │           ├── domain-playbooks.md
 │           ├── software-engineering.md
+│           ├── selection-gates.md
+│           ├── audit-ledger.md
 │           └── sources.md
 └── tests/
     ├── validate.py
+    ├── test_audit.py
     └── scenarios.md
 ```
 
@@ -191,15 +205,19 @@ Run the structural validation tests using Python 3:
 
 ```bash
 python tests/validate.py
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
 On Windows:
 
 ```powershell
 py -3 tests/validate.py
+py -3 -m unittest discover -s tests -p "test_*.py"
 ```
 
 This check verifies frontmatter, references, all 18 technique entries, engineering capability dimensions, coverage-audit directives, and GitHub installation commands. No third-party Python dependencies are required.
+
+The executable tests exercise synthetic ledgers, including profile ambiguity, missing architecture, partial equivalence, unverified names, risk-based security and activation ordering. The optional checker is documented in `skills/skill-prompt-architect/references/audit-ledger.md`. Neither validates actual LLM compliance or semantic truth.
 
 The cases in `tests/scenarios.md` are manual behavioral regression tests to run in your agent against controlled inventories; they do not represent previously measured LLM results. The validator cannot prove that an LLM will follow the instructions.
 
