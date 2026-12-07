@@ -1,184 +1,289 @@
+<div align="center">
+
 # Skill Prompt Architect
 
-**v3.3.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
+**Turn ideas into precise, skill-aware prompts.**
 
-## Installation
+One skill. Two independent workflows. Your agent, your tools, your preferences.
 
-After publishing this version to the repository, install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
+[![Version](https://img.shields.io/badge/version-3.3.0-18181b?style=flat)](#release-highlights)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-0969da?style=flat)](https://agentskills.io/specification)
+[![Stars](https://img.shields.io/github/stars/DestroyerDarkNess/skill-prompt-architect?style=flat&logo=github)](https://github.com/DestroyerDarkNess/skill-prompt-architect/stargazers)
+[![Issues](https://img.shields.io/github/issues/DestroyerDarkNess/skill-prompt-architect?style=flat)](https://github.com/DestroyerDarkNess/skill-prompt-architect/issues)
 
-### Quick Installation
+[Getting Started](#getting-started) · [Light & Full](#two-modes-one-skill) · [Usage](#usage) · [Adaptive Memory](#adaptive-memory) · [Validation](#validation)
+
+</div>
+
+---
+
+Skill Prompt Architect is an [Agent Skills](https://agentskills.io/specification)-compatible prompt architect that transforms rough ideas into structured, copy-paste-ready instructions for AI agents. It discovers the skills actually available in your environment, selects relevant specialists, resolves overlapping instructions, and builds a prompt tailored to your task.
+
+Instead of asking your agent to follow every possible best practice, give it a coherent engineering strategy, clear requirements, and a verifiable definition of done.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>18</h3>Prompting techniques</td>
+    <td align="center" width="25%"><h3>22</h3>Engineering dimensions</td>
+    <td align="center" width="25%"><h3>2</h3>Independent workflows</td>
+    <td align="center" width="25%"><h3>3</h3>Selection profiles</td>
+  </tr>
+</table>
+</div>
+
+## Two Modes, One Skill
+
+Choose the engineering approach that fits your task. Both modes preserve quality, correctness, modularity, testing, security, and verification. They differ in how they select specialists and specify the work.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h2>⚡ Light</h2>
+      <p><img src="https://img.shields.io/badge/ENGINE-Original%20v2.1-0d9488?style=flat" alt="Original v2.1 engine" /></p>
+      <h3>Pragmatic engineering</h3>
+      <p>Build maintainable, idiomatic software with a coherent architecture and room for the implementation agent to make sound technical decisions.</p>
+      <ul>
+        <li>Material capability coverage and compatible specialists</li>
+        <li>Evidence-based overlap and conflict resolution</li>
+        <li>Modular, proportional architecture</li>
+        <li>Coherent tooling and delegated implementation choices</li>
+        <li>Relevant tests and real verification</li>
+      </ul>
+      <p><strong>Best for</strong><br />Everyday projects, new applications, focused features, and maintainable codebases.</p>
+      <p><a href="skills/skill-prompt-architect/profiles/light-v2.1/workflow.md">Explore the Light workflow</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h2>▦ Full</h2>
+      <p><img src="https://img.shields.io/badge/ENGINE-Modern%20v3.x-475569?style=flat" alt="Modern v3.x engine" /> <img src="https://img.shields.io/badge/default-18181b?style=flat" alt="Default mode" /></p>
+      <h3>Comprehensive engineering</h3>
+      <p>Build detailed technical specifications with independent specialist coverage and deeper architectural, implementation, and verification guidance.</p>
+      <ul>
+        <li>Strict coverage of distinct applicable specialists</li>
+        <li>Independent architecture and codebase-design searches</li>
+        <li>Explicit contracts and architectural decisions</li>
+        <li>Detailed risk, testing, and coverage audits</li>
+        <li>Progressive activation and traceable verification</li>
+      </ul>
+      <p><strong>Best for</strong><br />Complex systems, substantial integrations, demanding requirements, and exhaustive specialist coverage.</p>
+      <p><a href="skills/skill-prompt-architect/full-workflow.md">Explore the Full workflow</a></p>
+    </td>
+  </tr>
+</table>
+
+> [!IMPORTANT]
+> Light is not a reduced-quality or minimalist mode. It restores the actual v2.1 workflow, references, and master-prompt template. Full retains the modern strict-coverage workflow. Neither mode has a fixed skill-count limit, and both support optional adaptive memory.
+
+### At a glance
+
+| | Light | Full |
+| --- | --- | --- |
+| Selection | Pragmatic, coverage-first | Strict, independently audited |
+| Specialist overlap | Prioritize material contributions | Require evidence of full equivalence for exclusions |
+| Architecture | Proportional, implementation decisions delegated | Explicit architecture and codebase-design analysis |
+| Prompt detail | Task-specific, with room for implementation choices | Detailed contracts and engineering guidance |
+| Quality, testing, security | Required where applicable | Required where applicable |
+| Adaptive memory | Supported | Supported |
+| Default on installation | No | Yes |
+
+## Getting Started
+
+Install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
 
 ```bash
 npx skills@latest add DestroyerDarkNess/skill-prompt-architect
 ```
 
-The interactive installer allows you to select your preferred agents and installation scope.
+The interactive installer lets you choose your agent and installation scope. Run it from your project's root to install at project level, or select global installation for use across projects.
 
-### Global Installation
+### Supported agents
 
-Install the skill globally for all supported agents detected on your system:
+OpenCode · Codex · Claude Code · Cursor · other Agent Skills-compatible hosts
 
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -y
-```
+<details>
+<summary><strong>Install globally or for a specific agent</strong></summary>
 
-### Install for a Specific Agent
+<br />
 
-**OpenCode**
+| Agent / scope | Command |
+| --- | --- |
+| All detected supported agents | `npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -y` |
+| OpenCode | `npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode -y` |
+| Codex | `npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a codex -y` |
+| Claude Code | `npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a claude-code -y` |
+| Cursor | `npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a cursor -y` |
 
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode -y
-```
-
-**Codex**
-
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a codex -y
-```
-
-**Claude Code**
-
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a claude-code -y
-```
-
-**Cursor**
-
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a cursor -y
-```
-
-### Install for Multiple Agents
+Install for multiple agents:
 
 ```bash
 npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode -a codex -a claude-code -a cursor -y
 ```
 
-### Project-Level Installation
+</details>
 
-Run the following command from your project's root directory:
+<details>
+<summary><strong>Verify, update, or uninstall</strong></summary>
 
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect
-```
-
-Select project-level installation when prompted.
-
-### Verify Installation
+<br />
 
 ```bash
+# Verify global installation
 npx skills@latest list -g
-```
 
-For a specific agent:
-
-```bash
+# Verify installation for OpenCode
 npx skills@latest list -g -a opencode
-```
 
-### Update
-
-Check for available skill updates:
-
-```bash
+# Check for updates
 npx skills@latest check
-```
 
-Update installed skills:
-
-```bash
+# Update installed skills
 npx skills@latest update
-```
 
-### Uninstall
-
-```bash
+# Uninstall globally
 npx skills@latest remove skill-prompt-architect -g
+
+# Inspect this repository's skills without installing
+npx skills@latest add DestroyerDarkNess/skill-prompt-architect --list
 ```
+
+</details>
 
 ### Requirements
 
-- Node.js and npm/npx compatible with the latest Skills CLI.
-- An Agent Skills-compatible AI agent.
-- Internet access during installation.
+- Node.js and npm/npx compatible with the latest Skills CLI; internet access for installation.
+- An Agent Skills-compatible agent.
+- Python 3.9+ (standard library only) for optional adaptive memory.
 
-Compatible with Windows, Linux, and macOS. No additional repository dependencies are required. Optional adaptive memory uses Python 3.9+ (standard library only).
+Compatible with Windows, Linux, and macOS. No additional repository dependencies or dedicated API keys are required to use the skill itself.
 
-## How to Use It
+## Usage
 
-In your agent's chat, explicitly request the skill or describe your task.
+Ask your agent to use `skill-prompt-architect`, describe your task, and optionally specify Light or Full. You do not need to install a second skill.
 
-For example:
+### Light mode
 
-> Use the `skill-prompt-architect` skill. Create a prompt to build a modular, OpenAI v1-compatible Rust API with integration tests, using my installed skills. I want to approve the plan first.
+```text
+Use skill-prompt-architect in Light mode.
+Create a prompt for a modular Python API with FastAPI that returns the
+local date, time, and current weather for any country.
+Select the best compatible installed skills and keep the design proportional.
+```
 
-> Create a prompt to implement a new endpoint right now in my existing FastAPI project. Respect the repository's architecture and select only my relevant skills.
+### Full mode
+
+```text
+Use skill-prompt-architect in Full mode.
+Create a prompt for a new OpenAI v1-compatible Rust service with integration
+tests, comprehensive engineering coverage, explicit architecture decisions,
+and verifiable acceptance criteria. I want to approve the plan first.
+```
+
+<details>
+<summary><strong>More examples</strong></summary>
+
+<br />
+
+**Existing codebase**
+
+> Create a prompt to implement a new endpoint right now in my existing FastAPI project. Respect the repository's architecture and select only my relevant installed skills.
+
+**Creative and multimodal tasks**
 
 > Improve this prompt for generating jewelry product images from references while preserving the piece's design and materials. Do not generate the images yet.
 
-The skill identifies your available capabilities, selects prompt engineering methods, and produces a ready-to-use **Master Prompt**, followed by the selected skills, coverage map and relevant gaps. Skills are selected for downstream activation, not claimed to have been executed.
+**Prompt audit**
 
-It does not execute the underlying task or install other skills. Output adapts to the language of your request; internal instructions are in English to preserve portability across agents.
+> Use skill-prompt-architect to review my existing prompt. Identify missing requirements, conflicting instructions, unverified skill names, and weak acceptance criteria.
 
-## Selection Profiles
+</details>
 
-| Profile | Default use | Behavior |
-| --- | --- | --- |
-| Minimal | Small edits, simple tasks | Cover material capabilities without unnecessary stages. |
-| Balanced | Normal features and multi-step work | Match specialists independently to material capabilities. |
-| Comprehensive | New software, complex integrations, substantial redesign | Assess all applicable engineering dimensions, retain complementary specialists, audit exclusions and activate progressively. |
+### What you receive
 
-For example:
+| Output | Purpose |
+| --- | --- |
+| **Master Prompt** | A task-specific, ready-to-use prompt for the execution agent. |
+| **Selected Skills** | Verified skill names, roles, and downstream activation phases. |
+| **Coverage & Gaps** | Applicable capabilities, assumptions, missing specialists, and explicit fallbacks. |
+| **Acceptance criteria** | Concrete checks for determining whether the task is complete. |
 
-> Create a prompt for a new Python/FastAPI REST API. Use Comprehensive coverage, including language, ecosystem, framework, architecture, modularity, code quality, testing and review. Execute immediately after a short design plan.
+The skill generates instructions; it does not execute the underlying task or automatically install other skills. Selected skills are recommended for downstream activation, not claimed to have been executed. Output adapts to the language of your request; the skill's internal instructions are in English.
 
-Exactly one profile is selected automatically unless you specify one. In Full, a small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. Restored Light uses the original v2.1 profile defaults: Comprehensive for greenfield software, Balanced for ordinary features, Minimal for narrow edits. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+## How It Works
 
-## What's New in v3.3.0 — Restored v2.1 Light and independent Full
-
-Choose a mode in your request, without installing a second skill:
-
-| Mode | Selection behavior | Recommended use |
-|---|---|---|
-| **Light** | Original v2.1 workflow and reference files, independently routed; prioritize material coverage and compatible specialists, with a small regression guard. | Everyday projects, idiomatic modular code, coherent toolchain and delegated implementation choices. |
-| **Full** (default) | Original v3.0 strict specialist coverage: retain distinct applicable specialists, independently search architecture/module design, require full evidence for equivalence. | Complex projects and exhaustive specialist coverage. |
-
-> Use skill-prompt-architect in Light mode to create a prompt for a new FastAPI API. Keep it modular, use the best compatible skills, and execute immediately after a brief plan.
-
-> Use skill-prompt-architect in Full mode to create a prompt for a new Rust service with comprehensive engineering coverage.
-
-Mode is separate from Minimal/Balanced/Comprehensive profiles, design depth, and the opt-in memory levels. Light restores the v2.1 Comprehensive default for new projects and never waives testing, architecture/design deliverables, security or verification. It is not a hard skill-count cap. Full remains the default for backward compatibility. A one-time mode request never changes preferences. With memory explicitly enabled, save a default using:
-
-```bash
-python scripts/evolution.py set-pref selection_mode Light
-python scripts/evolution.py context --domain software --stack python fastapi --selection-mode Light
+```mermaid
+flowchart TD
+    A[User idea or existing prompt] --> B[Discover available skills and task context]
+    M[Optional local memory] -. Preferences and relevant experience .-> B
+    B --> C{Selection mode}
+    C -->|Light| L[Original v2.1 workflow]
+    C -->|Full| F[Modern v3.x workflow]
+    L --> Q[Mode-specific evaluation and coverage checks]
+    F --> Q
+    Q --> P[Master prompt and selected skills]
+    P --> E[Downstream agent execution]
+    E -. Explicit feedback and evidence .-> M
 ```
 
-Use `set-pref selection_mode Full` to change the saved mode, or `forget-pref selection_mode` to restore the default. Strategies and reflections are separated by mode; existing v3.0 runs remain Full and the database stays compatible. No automatic source edits or memory activation.
+The architect identifies requirements and available capabilities, inspects relevant skill instructions, selects suitable prompting techniques, resolves conflicts, and defines a task-specific workflow. The execution agent activates the selected specialists at the appropriate stages.
 
-Light runs the actual archived v2.1 instruction body, eight original reference files and original template in `profiles/light-v2.1/`. It does not load the v3.2 Light policy or Full gates. Its [compatibility guard](skills/skill-prompt-architect/profiles/light-compatibility.md) protects modular package organization, independent functional services, semantic correctness and conflict resolution without creating a new minimization algorithm. Full runs its existing workflow in `full-workflow.md`. The old strict-Light ledger remains available only for historical compatibility; it is not a gate for restored Light.
+### Selection profiles
 
-Memory stays opt-in. Earlier Light runs are kept in SQLite but excluded from restored Light strategy/reflection retrieval; confirmed preferences and Full history remain usable. New Light runs are tagged automatically. This prevents the previous minimalizing strategy from being reapplied through memory.
+Profiles are independent of Light and Full. They control capability coverage, not architectural complexity, prompt length, or memory level.
 
-Actual code depends on the model, task, inventory, context and execution. This is a restoration of the exact v2.1 instruction baseline, not a guarantee of the same output or a measured quality improvement. The original v2.1 output selected ten skills, not just one.
+| Profile | Typical use | Selection intent |
+| --- | --- | --- |
+| Minimal | Narrow edits and simple tasks | Cover material capabilities without unnecessary stages. |
+| Balanced | Ordinary features and multi-step work | Match specialists to independently relevant capabilities. |
+| Comprehensive | New software, complex integrations, substantial redesign | Assess all applicable engineering dimensions, with progressive activation. |
 
-## What's New in v3.0.0 — Adaptive Evolution
+One profile is selected for the task unless explicitly specified. Light restores the original v2.1 defaults (Comprehensive for greenfield software, Balanced for ordinary features, Minimal for narrow edits). Full also uses Comprehensive for new software, even when the appropriate design depth is lightweight.
 
-All 18 prompting techniques and v2.2.0 gates are retained. Optional persistent learning now supports scoped user preferences, feedback-linked experiences, evidence-gated strategy recommendations and review-only source improvement proposals. It works across domains and stacks, not just software. No raw prompts, source code, secrets or command output are stored; no network or background processes are required.
+### Core capabilities
 
-### Enable and use adaptive memory
+| Capability | Description |
+| --- | --- |
+| Prompt engineering | 18 techniques from the DAIR.AI guide, selected by task and model capabilities. |
+| Skill discovery | Global and local inventory, availability checks, duplicate-name resolution, and relevance-based selection. |
+| Context engineering | Retrieval, tools, agents, workflows, handoffs, and relevant context selection. |
+| Engineering coverage | 22 capability dimensions, including language, ecosystem, framework, architecture, modularity, quality, security, testing, and review. |
+| Model adaptation | Reasoning models, small local models, tool-using agents, and multimodal models. |
+| Quality gates | Rubric-based evaluation, planning and execution gates, risk-based security, uncertainty reporting, and acceptance criteria. |
+| Task workflows | Generation, review, audit, orchestration, and template workflows, with references loaded on demand. |
 
-Memory is off by default. In your agent chat:
+See [prompting techniques](skills/skill-prompt-architect/references/techniques.md), [software engineering](skills/skill-prompt-architect/references/software-engineering.md), and [evaluation](skills/skill-prompt-architect/references/evaluation.md) for the modern workflow's detailed guidance.
 
-> Enable local adaptive memory for skill-prompt-architect in strategy mode. Remember that I prefer modular code and comprehensive tests for software projects.
+## Adaptive Memory
+
+An optional local learning layer personalizes future prompts using confirmed preferences, feedback-linked experiences, and evidence-supported strategies. It works across languages, stacks, and domains, and requires no external database, embeddings, paid APIs, or background process.
+
+**Memory is disabled by default.** Enable it explicitly in your agent chat:
+
+> Enable local adaptive memory for skill-prompt-architect in strategy mode. Remember that I prefer modular code, strict typing, and comprehensive tests.
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>01 · Memory</h3><p>Stores scoped preferences and experiences for future tasks.</p></td>
+    <td width="33%" valign="top"><h3>02 · Strategy</h3><p>Also recommends strategies supported by repeated outcomes and observed checks.</p></td>
+    <td width="33%" valign="top"><h3>03 · Proposal</h3><p>Also records review-only proposals for improving the skill. Never edits source automatically.</p></td>
+  </tr>
+</table>
+
+### Personalize your workflow
 
 > Remember that for Python I prefer pyproject.toml and strict typing.
 
-> Create a prompt for a new FastAPI project using my preferences and verified installed skills.
+> Save Light as my default selection mode. Use Full only when I explicitly request it.
 
-> Record positive feedback for run ID <ID>: the generated API was exceptional. I have not supplied test evidence.
+> Record positive feedback for run ID &lt;ID&gt;: the generated API was exceptional. I have not supplied test evidence.
 
-The agent resolves the installed skill directory and runs the bundled Python CLI. If Python or local file access is unavailable, prompt generation still works without persistence. For direct CLI access, change to the installed skill directory (often `~/.agents/skills/skill-prompt-architect`; use the actual installation path):
+One-time mode requests never change saved preferences. A persistent default requires enabled memory. Strategies and reflections are isolated by selection mode; older Light experiences are retained but excluded from the restored Light strategy/reflection retrieval. Confirmed preferences and Full history remain available.
+
+<details>
+<summary><strong>CLI commands and memory management</strong></summary>
+
+<br />
+
+The agent resolves the actual installed skill directory and runs the bundled CLI. For direct use, change to that directory (often `~/.agents/skills/skill-prompt-architect`):
 
 ```bash
 python scripts/evolution.py status
@@ -189,144 +294,163 @@ python scripts/evolution.py set-pref project_configuration pyproject.toml --lang
 python scripts/evolution.py context --domain software --stack python fastapi
 ```
 
-On Windows replace `python` with `py -3` if needed. Modes: `memory` (preferences/experiences), `strategy` (also recommends strategies based on evidence), `proposal` (also records review-only improvement proposals). Use `disable` to stop learning and retrieval; `export` to inspect all records; `backup` with a private destination; `forget-pref`, `forget-run` or `forget-project` for selective deletion; `reset --confirm` to clear logical records and turn memory off. External copies must be removed separately. Use `--help` or see `evolution/memory-management.md` in the installed skill for exact commands.
+Set or inspect a default selection mode:
 
-Data is stored locally at `~/.agents/memory/skill-prompt-architect/memory.sqlite3`, outside the Git repo and installed skill. Updates preserve it if that directory is retained. SQLite provides transactions; data is not encrypted by this package. Strategy recommendations require repeated outcomes and observed checks; positive user feedback alone cannot promote a strategy. No source modifications are made automatically, including in proposal mode. The CLI validates declared metadata, not downstream truth or LLM compliance. Current instructions and all mandatory coverage gates outrank learned preferences. Never place the database or its exports in Git.
+```bash
+python scripts/evolution.py set-pref selection_mode Light
+python scripts/evolution.py context --domain software --stack python fastapi --selection-mode Light
+python scripts/evolution.py set-pref selection_mode Full
+python scripts/evolution.py forget-pref selection_mode
+```
 
-## What's New in v2.2.0
+On Windows, replace `python` with `py -3` if needed. Additional commands: `disable` stops learning and retrieval; `export` inspects records; `backup` creates a copy at a private destination; `forget-pref`, `forget-run`, and `forget-project` selectively delete records; `reset --confirm` clears logical records and turns memory off. External copies must be removed separately.
 
-- Enforces one selection profile and separates capability coverage from implementation depth.
-- Requires independent architecture and codebase-design specialist searches; partial overlap cannot justify omission.
-- Requires skill-body evidence for exclusions, provisional selection when inspection is unavailable, and risk-based security coverage.
-- Audits technical specificity, requirement traceability and pre-design activation without forcing complex architectures.
-- Adds a dependency-free optional ledger checker and executable regression tests for declared selection/activation consistency.
-- Preserves all 18 prompting techniques and v2.1.0 coverage dimensions.
+Use `python scripts/evolution.py --help` or see the [memory management reference](skills/skill-prompt-architect/evolution/memory-management.md) for exact command arguments. If Python or local file access is unavailable, prompt generation works without persistence.
 
-## What's New in v2.1.0
+</details>
 
-- Replaced global skill-count minimization with coverage-first selection and evidence-based redundancy checks.
-- Added a dedicated software engineering playbook with 22 capability dimensions, including independent architecture, modularity, language, ecosystem, framework and quality checks.
-- Added a mandatory design gate for new software: architecture rationale, module responsibilities, dependency direction, interfaces and test boundaries. Immediate execution does not require an extra approval wait.
-- Added explicit progressive skill activation, independent code review and a coverage audit that cannot be waived by a high prompt-quality score.
-- Added regression scenarios for the Python/FastAPI case and other stacks; fixed the validator for GitHub installation commands.
+### Privacy and learning boundaries
 
-## Features
+The SQLite database lives outside the repository and installed skill:
 
-- 18 prompting techniques from the DAIR.AI Prompt Engineering Guide, with selection criteria, implementation guidance, and limitations.
-- Context engineering, retrieval, tools, workflows, agents, and handoffs.
-- Global and local skill inventory discovery, duplicate-name resolution, availability checks, and relevance-based selection.
-- Adaptation for reasoning models, small local models, tool-using agents, and multimodal models.
-- Generation, review, audit, orchestration, and template modes.
-- Task-specific planning and execution gates.
-- Rubric-based evaluation, mandatory checks, acceptance criteria, prompt injection control, and uncertainty reporting.
-- On-demand references: the agent loads the core instructions and relevant modules instead of an entire encyclopedia.
+```text
+~/.agents/memory/skill-prompt-architect/memory.sqlite3
+```
 
-## Structure
+Updates preserve memory if this directory is retained. No raw prompts, source code, secrets, or command output are stored. SQLite provides transactions but this package does not encrypt the database. Keep the database and its exports out of Git.
+
+Positive feedback alone cannot promote a strategy: repeated outcomes and observed checks are required. Current instructions and mandatory coverage requirements outrank learned preferences. No automatic source modifications, model training, or memory activation take place. The CLI validates declared metadata, not downstream truth or LLM compliance.
+
+## Release Highlights
+
+**v3.3.0** — Restored Light, independent Full.
+
+The Light dispatcher uses the actual archived v2.1 instruction body, eight original reference files, and original master-prompt template in [`profiles/light-v2.1/`](skills/skill-prompt-architect/profiles/light-v2.1/). It does not load the previous strict-Light policy or Full gates. A [small compatibility guard](skills/skill-prompt-architect/profiles/light-compatibility.md) protects modularity, independent functional services, semantic correctness, and conflict resolution without creating a new minimization algorithm. Full remains the default for backward compatibility. Older v3.0 runs remain Full and the SQLite database stays compatible.
+
+<details>
+<summary><strong>Previous release highlights</strong></summary>
+
+<br />
+
+**v3.0.0 — Adaptive Evolution**
+
+- Optional persistent preferences, feedback-linked experiences, evidence-gated strategy recommendations, and review-only improvement proposals.
+- Preserves all 18 prompting techniques and v2.2 gates in the modern workflow.
+
+**v2.2.0 — Specialist Coverage**
+
+- Separates capability coverage from implementation depth, and enforces one selection profile.
+- Independent architecture and codebase-design searches, skill-body evidence for exclusions, provisional selection when inspection is unavailable, and risk-based security coverage.
+- Technical specificity, requirement traceability, pre-design activation, and an optional dependency-free ledger checker.
+
+**v2.1.0 — Coverage-first Selection**
+
+- Replaces global skill-count minimization with coverage-first selection and evidence-based redundancy checks.
+- Introduces a software engineering playbook with 22 dimensions and a proportional design gate for new software.
+- Progressive skill activation, independent review, and coverage auditing; immediate execution does not require an extra approval wait.
+- Adds regression scenarios for FastAPI and other stacks and validates GitHub installation commands.
+
+</details>
+
+## Repository Layout
 
 ```text
 skill-prompt-architect/
 ├── README.md
-├── .gitignore
 ├── skills/
 │   └── skill-prompt-architect/
-│       ├── SKILL.md            # mode dispatcher + shared memory
-│       ├── full-workflow.md    # existing Full workflow
+│       ├── SKILL.md                 # Mode dispatcher and shared memory
+│       ├── full-workflow.md         # Full engine
 │       ├── profiles/
 │       │   ├── light-compatibility.md
-│       │   └── light-v2.1/     # original workflow, references, assets
+│       │   └── light-v2.1/          # Original Light engine
+│       │       ├── workflow.md
+│       │       ├── assets/
+│       │       └── references/
+│       ├── evolution/              # Preferences, feedback, memory, strategies
 │       ├── scripts/
 │       │   ├── audit_plan.py
 │       │   └── evolution.py
-│       ├── evolution/
-│       │   ├── self-evolution.md
-│       │   ├── user-preferences.md
-│       │   ├── adaptive-prompting.md
-│       │   ├── experience-learning.md
-│       │   ├── feedback-evaluation.md
-│       │   ├── strategy-optimization.md
-│       │   └── memory-management.md
-│       ├── assets/
-│       │   └── master-prompt.md
-│       └── references/
-│           ├── prompt-design.md
-│           ├── techniques.md
-│           ├── skill-discovery.md
-│           ├── context-agents.md
-│           ├── evaluation.md
-│           ├── domain-playbooks.md
-│           ├── software-engineering.md
-│           ├── selection-modes.md
-│           ├── selection-gates.md
-│           ├── audit-ledger.md
-│           └── sources.md
-└── tests/
-    ├── validate.py
-    ├── test_audit.py
-    ├── test_evolution.py
-    └── scenarios.md
+│       ├── assets/                 # Modern master-prompt template
+│       └── references/             # Modern prompting and engineering guidance
+└── tests/                          # Validators, unit tests, regression scenarios
 ```
 
-## Validation
+<details>
+<summary><strong>Key files and references</strong></summary>
 
-Clone the repository:
+<br />
+
+| File | Purpose |
+| --- | --- |
+| [SKILL.md](skills/skill-prompt-architect/SKILL.md) | Entry point and mode routing |
+| [Light workflow](skills/skill-prompt-architect/profiles/light-v2.1/workflow.md) | Archived v2.1 instruction baseline |
+| [Full workflow](skills/skill-prompt-architect/full-workflow.md) | Modern strict-coverage workflow |
+| [Master prompt template](skills/skill-prompt-architect/assets/master-prompt.md) | Modern output structure |
+| [Skill discovery](skills/skill-prompt-architect/references/skill-discovery.md) | Inventory and selection rules |
+| [Audit ledger](skills/skill-prompt-architect/references/audit-ledger.md) | Optional selection and activation checker |
+| [Evolution](skills/skill-prompt-architect/evolution/) | Learning, feedback, preferences, strategies, and memory management |
+| [Regression scenarios](tests/scenarios.md) | Manual agent behavior checks |
+| [Mode regression](tests/mode-regression.md) | Light and Full comparison criteria |
+
+</details>
+
+## Validation
 
 ```bash
 git clone https://github.com/DestroyerDarkNess/skill-prompt-architect.git
 cd skill-prompt-architect
-```
-
-Run the structural validation tests using Python 3:
-
-```bash
 python tests/validate.py
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-On Windows:
+<details>
+<summary>Windows commands</summary>
 
 ```powershell
 py -3 tests/validate.py
 py -3 -m unittest discover -s tests -p "test_*.py"
 ```
 
-This check verifies frontmatter, references, all 18 technique entries, engineering capability dimensions, coverage-audit directives, and GitHub installation commands. No third-party Python dependencies are required.
+</details>
 
-The executable tests exercise synthetic ledgers, including mode-specific exclusions, profile ambiguity, missing architecture, partial equivalence, unverified names, risk-based security and activation ordering. The optional checker is documented in `skills/skill-prompt-architect/references/audit-ledger.md`. Adaptive CLI tests use isolated temporary databases and test persistence, preference scope, feedback, promotion, privacy boundaries and proposal lifecycle. Neither suite validates actual LLM compliance or semantic truth.
+The structural validator checks frontmatter, reference links, technique entries, engineering dimensions, coverage and activation directives, archived baseline hashes, independent routing, and installation commands. Unit tests cover synthetic selection ledgers and temporary SQLite databases, including preference scopes, feedback, strategy promotion, privacy boundaries, and proposal lifecycle. No third-party Python dependencies are needed.
 
-The cases in `tests/scenarios.md` are manual behavioral regression tests to run in your agent against controlled inventories; they do not represent previously measured LLM results. The validator cannot prove that an LLM will follow the instructions.
+For behavioral evaluation, use [the regression scenarios](tests/scenarios.md) and [the Light vs. Full comparison](tests/mode-regression.md) with the same model, inventory, input, and execution environment. Automated tests validate declared metadata and structural behavior, not semantic truth, downstream code quality, or LLM compliance.
 
-To inspect the skills available in this repository without installing them:
+## Frequently Asked Questions
 
-```bash
-npx skills@latest add DestroyerDarkNess/skill-prompt-architect --list
-```
+**Does Light use fewer skills by definition?**  
+No. Light selects specialists by material contribution, compatibility, and coverage. It does not impose an arbitrary skill-count limit. The original v2.1 reference prompt selected ten skills, not just one.
 
-## Design and Limitations
+**Will Light generate exactly the same code as v2.1?**  
+Not necessarily. Its original instruction baseline is restored, with a small compatibility guard and optional memory integration. Actual output depends on the model, task, installed inventory, context, and execution. Generation is not mathematically deterministic.
 
-This skill is neither a trained optimizer nor an autonomous inference engine. It applies prompting techniques as prompt-construction rules and specifies their real requirements when needed.
+**Does Full always require a complex architecture?**  
+No. Coverage and design depth are separate. Full assesses applicable specialists independently; architecture must still be proportional to the task.
 
-Methods such as APE, Self-Consistency, Active-Prompt, ToT, or RAG require additional components to execute fully; mentioning their names does not claim those executions occurred.
+**Does it work without other installed skills?**  
+Yes. It still produces a useful prompt with explicit gaps and fallbacks, without inventing skill names or installing additional skills.
 
-Generation is not mathematically deterministic, although selection is guided by explicit rules and tie-breakers.
-
-If inventory access is unavailable, the skill still produces a useful prompt without inventing skill names.
+**Does it train a model or execute all 18 prompting techniques?**  
+No. It applies techniques as prompt-construction rules and specifies their requirements when appropriate. APE, Self-Consistency, Active-Prompt, ToT, and RAG require additional components for full execution; mentioning them does not claim those components ran.
 
 ## References
 
-Original implementation based on concepts from:
+Based on concepts from the following resources:
 
 - [DAIR.AI Prompt Engineering Guide](https://www.promptingguide.ai/)
 - [Agent Skills Specification](https://agentskills.io/specification)
 - [Vercel Skills CLI](https://github.com/vercel-labs/skills)
 
-See `skills/skill-prompt-architect/references/sources.md` for the coverage map.
+See the [source coverage map](skills/skill-prompt-architect/references/sources.md). This project is not a mirror of the complete Prompt Engineering Guide and does not include its datasets, papers, or notebooks.
 
-This is not a mirror of the full Prompt Engineering Guide and does not include its datasets, papers, or notebooks.
+---
 
-## Repository
+<div align="center">
 
-[github.com/DestroyerDarkNess/skill-prompt-architect](https://github.com/DestroyerDarkNess/skill-prompt-architect)
+**Better prompts. Better-selected skills. Better-defined work.**
 
-## Light versus Full regression reference
+[View Repository](https://github.com/DestroyerDarkNess/skill-prompt-architect) · [Report an Issue](https://github.com/DestroyerDarkNess/skill-prompt-architect/issues) · [Give a Star](https://github.com/DestroyerDarkNess/skill-prompt-architect/stargazers)
 
-See [tests/mode-regression.md](tests/mode-regression.md) for a normalized comparison of the supplied v2.1 and v3.0 API prompts and manual evaluation criteria for the same task. The automated suite checks declared scope and conflict decisions, the archived baseline hashes, and memory isolation, not LLM-generated code. Compare both modes with the same model, inventory, input and execution environment before claiming code-quality improvement.
+</div>
