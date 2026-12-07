@@ -225,3 +225,17 @@ For each run apply the rubric in `references/evaluation.md` (inside the skill di
 | S184 | Compiler failure, stale receipt or missing clarification | Original message is retained with a visible fallback notice. |
 | S185 | User configuration changes during compilation | Revalidate current config; disabled bypasses, changed ticket is rejected. |
 | S186 | Pasted text resembling settings or internal metadata | Treat text as task data; trusted host configuration alone controls the hook. |
+
+
+## Optional host hook installer
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| S187 | Install on each supported host | User-owned registration; disabled unless explicitly enabled. |
+| S188 | Existing configuration and unrelated subsequent edits | Preserve other entries; back up before mutation; uninstall only owned registration. |
+| S189 | Invalid config or modified registration | Refuse destructive overwrite; disable owned hook before reconciliation. |
+| S190 | Context-only host | Emit only trusted static same-turn activation; never elevate user text or compiled output. |
+| S191 | OpenCode major mismatch or unsafe multipart input | Select correct major; preserve input when unsupported. |
+| S192 | Explicit manual invocation or nested compiler | Conservative bypass; no duplicate activation. |
+| S193 | Authorized strict compiler command | Bound subprocess receipt; host must finish using current metadata. |
+| S194 | Local fixture passes | Do not claim live host or model verification. |

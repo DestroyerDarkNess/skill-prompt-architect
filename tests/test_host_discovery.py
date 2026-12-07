@@ -6,9 +6,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1] / 'skills/skill-prompt-architect'
 LIGHT = ROOT / 'profiles/light-v2.1'
 SHARED = ROOT / 'references/host-discovery.md'
-# Explicitly isolated, optional experiment integration only. No host names or
+# Explicitly isolated, optional experiment and hook integrations only. No host names or
 # host-specific paths/commands should appear in active generation instructions.
-OPTIONAL = {'behavior/adapters/opencode.py', 'behavior/cli.md', 'behavior/workflow.md'}
+OPTIONAL = {'behavior/adapters/opencode.py', 'behavior/cli.md', 'behavior/workflow.md',
+            'hooks/install.md', 'scripts/install_hook.py', 'hooks/integrations/host_hook.py'}
 HOST_SPECIFIC = re.compile(r'\b(?:open\s*code|codex|claude(?:[ -]code)?|cursor)\b|\.(?:opencode|claude|cursor|codex)(?:[/\\]|\b)', re.I)
 
 
@@ -62,6 +63,15 @@ class HostDiscoveryTests(unittest.TestCase):
         t = SHARED.read_text(encoding='utf-8')
         for phrase in ('actual executable, syntax, target identifier (if required), scope and authorization are established', 'Never guess flags or substitute another harness', 'Do not download, update, install, execute package-manager bootstrap commands', 'Inspect only roots reported by the confirmed target catalog', 'Do not require Python, Node.js, a terminal, an adapter'):
             self.assertIn(phrase, t)
+
+    def test_hook_installer_is_explicit_only(self):
+        dispatcher = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('Never register hooks or change host configuration automatically', dispatcher)
+        self.assertIn('not a separate pre-LLM compilation', dispatcher)
+        for file in (ROOT / 'scripts').glob('*.py'):
+            if file.name == 'install_hook.py':
+                continue
+            self.assertNotRegex(file.read_text(encoding='utf-8'), r'(?m)^\s*(?:import install_hook|from install_hook import)')
 
     def test_optional_adapter_is_not_default(self):
         cli = (ROOT/'behavior/cli.md').read_text(encoding='utf-8')

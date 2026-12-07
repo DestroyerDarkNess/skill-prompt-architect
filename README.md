@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-[![Version](https://img.shields.io/badge/version-5.5.0-18181b?style=flat)](#project-lifecycle)
+[![Version](https://img.shields.io/badge/version-5.5.1-18181b?style=flat)](#project-lifecycle)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-0969da?style=flat)](https://agentskills.io/specification)
 [![Stars](https://img.shields.io/github/stars/DestroyerDarkNess/skill-prompt-architect?style=flat&logo=github)](https://github.com/DestroyerDarkNess/skill-prompt-architect/stargazers)
 [![Issues](https://img.shields.io/github/issues/DestroyerDarkNess/skill-prompt-architect?style=flat)](https://github.com/DestroyerDarkNess/skill-prompt-architect/issues)
@@ -24,42 +24,52 @@ Instead of asking your agent to follow every possible best practice, give it a c
 
 ## Automatic Prompt Hook
 
-Use the architect manually as before, or enable a host-owned pre-message integration once and let it compile incoming tasks automatically. **Disabled by default.** Installing this skill alone cannot register an input hook: Agent Skills defines skill loading, not a universal pre-message interception API. See the [specification](https://agentskills.io/specification) and [client integration guide](https://agentskills.io/client-implementation/adding-skills-support).
+Use the architect manually, or install an optional hook once and write ordinary tasks. **Disabled by default.** Installing an Agent Skill alone does not register a pre-message hook. The core remains harness-, provider- and model-independent.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hooks-dark.svg" />
-    <img src="assets/readme/hooks-light.svg" alt="Optional host hook: disabled passes original; enabled invokes the actual architect then delivers compiled instructions to the downstream model." width="100%" />
+    <img src="assets/readme/hooks-light.svg" alt="Optional hook: manual passthrough, same-turn skill activation or strict separate compilation where supported." width="100%" />
   </picture>
 </p>
 
-| Setting | Default | Behavior |
-| --- | --- | --- |
-| `enabled` | `false` | Manual skill usage; original messages pass through unchanged. |
-| `scope` | `tasks` | Compile task turns only; `all-user-text` includes conversations and follow-ups. Control and manual-skill turns always bypass. |
-| `transport` | `auto` | Prefer replacement, then user-context augmentation; explicit transport requests never silently change. |
-| `engineering_mode` | `Auto` | Existing routing; explicit user choices win. |
-| `lifecycle` | `Hybrid` | Existing lifecycle selection; explicit user choices win. |
+### Install an automatic hook
 
-### Enable it in a compatible host
+After installing the skill from this release, open the extracted repository and run **only the command for your actual host**:
 
-Register the [host-neutral hook protocol](skills/skill-prompt-architect/hooks/protocol.md) in your host's verified pre-message facility or application middleware. Supply trusted event, session and context snapshot metadata and observed capabilities. The host owns this configuration; the skill never modifies global settings. For example, the host can provide the following configuration object:
-
-```json
-{
-  "enabled": true,
-  "scope": "tasks",
-  "transport": "auto",
-  "engineering_mode": "Auto",
-  "lifecycle": "Hybrid"
-}
+```powershell
+cd skills/skill-prompt-architect
+python scripts/install_hook.py install --host codex --enable
+python scripts/install_hook.py install --host claude-code --enable
+python scripts/install_hook.py install --host gemini-cli --enable
+python scripts/install_hook.py install --host opencode --enable
 ```
 
-This is protocol configuration, not a universal host configuration file. Set `enabled` to `false` to restore manual use. A host must be able to invoke the real skill in a compile-only stage, preserve context and attachments, identify nested calls, and deliver the output at user-message privilege. No brand-specific adapter is required by the core; a host with no suitable hook or middleware must continue to use manual activation.
+OpenCode major detection selects the V1 or V2 integration; use `opencode-v1` or `opencode-v2` explicitly if detection is unavailable. Restart the host and approve the registered hook through its native trust flow. `--enable` is optional; omit it to register a disabled hook.
+
+| Host | Installed activation | Strict separate compiler |
+| --- | --- | --- |
+| Codex | `UserPromptSubmit` | Not provided by this adapter |
+| Claude Code | `UserPromptSubmit` | Not provided by this adapter |
+| Gemini CLI | `BeforeAgent` | Not provided by this adapter |
+| OpenCode 1.x | `chat.message` | Not provided by this adapter |
+| OpenCode 2.x | session `prompt` | Not provided by this adapter |
+| Custom harness | Host-owned protocol | Optional with a real compiler and context binding |
+
+The packaged host adapters use **same-turn activation**, not a separate pre-LLM master prompt: they inject a static trusted instruction to load the actual architect, apply it internally and continue the original authorized task. The original text is not elevated to developer/system privilege. No additional model or API key is configured. OpenCode skips unsafe multipart/attachment transformations. Model compliance and native loading must be verified in the actual client.
+
+```powershell
+python scripts/install_hook.py status --host codex
+python scripts/install_hook.py doctor --host codex
+python scripts/install_hook.py disable --host codex
+python scripts/install_hook.py enable --host codex
+python scripts/install_hook.py configure --host codex --engineering-mode Auto --lifecycle Hybrid --scope tasks
+python scripts/install_hook.py uninstall --host codex
+```
+
+Each host has independent settings. Registration preserves unrelated JSON entries and backs up existing files; uninstall removes only the owned registration. `doctor` tests the local hook fixture, not actual host trust or model behavior. See the complete [installation and compatibility guide](skills/skill-prompt-architect/hooks/install.md) for Windows, custom locations, restart/trust requirements, limitations and the strict compiler bridge.
 
 ### Use it without mentioning the architect
-
-After registering and enabling the integration, submit ordinary tasks such as:
 
 ```text
 Fix the race condition in the worker. Keep the public API compatible and add a regression test.
@@ -73,13 +83,23 @@ Inspect this repository, find incomplete functionality, and implement the highes
 Design and build a new inventory API with transactional stock reservations and tests.
 ```
 
-The compiler loads the existing skill workflows, selects the lifecycle and engineering mode, and returns a master prompt. A replacement-capable host sends that master prompt with the original request preserved verbatim as one user message. A context-only host keeps the original message and adds the compiled instructions at user privilege. The downstream agent retains the original authorization, conversation, attachments and tools; it can execute the requested task if authorized, without another manual copy/paste step.
+### Strict pre-LLM compilation for capable hosts
 
-The generic integration supports a two-phase JSON CLI (`prepare`, `finish`) or the synchronous Python `intercept(request, compile_skill)` API. See the [workflow](skills/skill-prompt-architect/hooks/workflow.md) for timeout, recursion, failure and privacy boundaries. The compiler must be a real host-provided skill invocation; Python does not generate prompts or invoke a provider itself. A complete compile may add one or more model calls, latency and token cost; the host must authorize these and enforce budgets. If compilation fails, the middleware passes the original input unchanged and asks the host to show a notice. No persistence or automatic provider calls are introduced by the middleware.
+The [host-neutral hook protocol](skills/skill-prompt-architect/hooks/protocol.md) supports `prepare` / `finish` and the Python `intercept` API. The optional [compiler bridge](skills/skill-prompt-architect/scripts/compiler_bridge.py) runs a **user-configured, trusted compile-only executable** and binds its receipt; the host revalidates its current context and delivers at user privilege. This separate path requires a real compiler, explicit model-call authorization and immutable context metadata; it is not automatically wired to the above commercial adapters. A compiler timeout or invalid receipt falls back to the original input. No built-in provider, credential or model client is introduced.
+
+| Strict protocol setting | Default | Behavior |
+| --- | --- | --- |
+| `enabled` | `false` | Manual use. |
+| `scope` | `tasks` | Task turns; `all-user-text` additionally includes conversation and follow-ups. |
+| `transport` | `auto` | Prefer verified replacement, then verified user-context augmentation. |
+| `engineering_mode` | `Auto` | Explicit user choices win. |
+| `lifecycle` | `Hybrid` | Explicit user choices win. |
+
+See the [strict workflow](skills/skill-prompt-architect/hooks/workflow.md) for context, authorization, recursion, failure and privacy boundaries.
 
 ## Project Lifecycle
 
-**v5.5.0** — Optional Prompt Interception, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
+**v5.5.1** — Optional Host Hook Installer, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
 
 <p align="center">
   <picture>

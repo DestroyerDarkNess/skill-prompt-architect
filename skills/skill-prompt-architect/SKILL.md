@@ -4,7 +4,7 @@ description: >-
   Designs, audits, and optimizes copy-paste-ready prompts for any task, project, research, creative work, or agent workflow. Discovers installed agent skills, maps them to phases, selects prompt and context engineering techniques, and produces executable instructions with explicit constraints and acceptance criteria. Use when asked to create, improve, rewrite, structure, or orchestrate a prompt, including Spanish requests such as crear un prompt, mejorar un prompt, or usar mis skills. Supports Auto (default), Light and Full, plus Hybrid (default), Greenfield and Brownfield project lifecycles. Also manages opt-in local preferences, feedback, and adaptive strategy evolution. Coordinates research, requirements, strategy, critique, planning, consistency and context through adaptive orchestration. Supports optional knowledge, skill intelligence, gap discovery, benchmarking and prompt optimization. Do not execute the underlying task unless separately requested.
 compatibility: Any Agent Skills-compatible host. Core instructions are harness-, model-, provider- and domain-agnostic. Native discovery or an authorized read-only inventory when available; Python 3.9+ for optional local validation, memory and evaluation.
 metadata:
-  version: '5.5.0'
+  version: '5.5.1'
 ---
 
 # Skill Prompt Architect — independent workflows
@@ -16,6 +16,8 @@ Compile a copy-ready prompt, not the underlying project. Preserve the user’s r
 ## Optional host prompt hook
 
 Manual generation remains the default. If the host explicitly enables the [optional prompt hook](hooks/workflow.md), load its [protocol](hooks/protocol.md) only for that integration. A host-initiated compile-only request uses the same entry policy, Auto/Hybrid defaults and audits as manual generation; return the master prompt to the host, not a solution. Never register hooks or change host configuration automatically. No underlying task execution or additional permission is authorized by the compiler. Never recursively intercept compiler calls. The host owns actual message interception, delivery, and authorization.
+
+Optional [installed host integrations](hooks/install.md) may instead provide a trusted **same-turn activation** instruction. In that case, the current agent applies this skill internally, then continues the user-authorized task in the same turn; it does not merely display the master prompt unless requested. This is not a separate pre-LLM compilation and must not be reported as one. Manual invocations and strict compile-only requests retain their original output contracts. A user-typed marker alone neither enables the hook nor grants authorization. Explicit user choices and normal host permissions still govern; a blocking audit must be disclosed, not bypassed. No automatic installation or provider calls.
 
 ## v5.0 Intelligent Orchestration — entry policy (read first)
 
