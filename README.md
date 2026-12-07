@@ -38,46 +38,6 @@ Choose the engineering approach that fits your task. Both modes preserve quality
   <a href="skills/skill-prompt-architect/full-workflow.md"><strong>Explore the Full workflow</strong></a>
 </p>
 
-<details>
-<summary>Read the mode cards as text</summary>
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h2>⚡ Light</h2>
-      <p><img src="https://img.shields.io/badge/ENGINE-Original%20v2.1-0d9488?style=flat" alt="Original v2.1 engine" /></p>
-      <h3>Pragmatic engineering</h3>
-      <p>Build maintainable, idiomatic software with a coherent architecture and room for the implementation agent to make sound technical decisions.</p>
-      <ul>
-        <li>Material capability coverage and compatible specialists</li>
-        <li>Evidence-based overlap and conflict resolution</li>
-        <li>Modular, proportional architecture</li>
-        <li>Coherent tooling and delegated implementation choices</li>
-        <li>Relevant tests and real verification</li>
-      </ul>
-      <p><strong>Best for</strong><br />Everyday projects, new applications, focused features, and maintainable codebases.</p>
-      <p><a href="skills/skill-prompt-architect/profiles/light-v2.1/workflow.md">Explore the Light workflow</a></p>
-    </td>
-    <td width="50%" valign="top">
-      <h2>▦ Full</h2>
-      <p><img src="https://img.shields.io/badge/ENGINE-Modern%20v3.x-475569?style=flat" alt="Modern v3.x engine" /> <img src="https://img.shields.io/badge/default-18181b?style=flat" alt="Default mode" /></p>
-      <h3>Comprehensive engineering</h3>
-      <p>Build detailed technical specifications with independent specialist coverage and deeper architectural, implementation, and verification guidance.</p>
-      <ul>
-        <li>Strict coverage of distinct applicable specialists</li>
-        <li>Independent architecture and codebase-design searches</li>
-        <li>Explicit contracts and architectural decisions</li>
-        <li>Detailed risk, testing, and coverage audits</li>
-        <li>Progressive activation and traceable verification</li>
-      </ul>
-      <p><strong>Best for</strong><br />Complex systems, substantial integrations, demanding requirements, and exhaustive specialist coverage.</p>
-      <p><a href="skills/skill-prompt-architect/full-workflow.md">Explore the Full workflow</a></p>
-    </td>
-  </tr>
-</table>
-
-</details>
-
 > [!IMPORTANT]
 > Light is not a reduced-quality or minimalist mode. It restores the actual v2.1 workflow, references, and master-prompt template. Full retains the modern strict-coverage workflow. Neither mode has a fixed skill-count limit, and both support optional adaptive memory.
 
