@@ -243,11 +243,11 @@ For each run apply the rubric in `references/evaluation.md` (inside the skill di
 | S196 | Explicit desktop major installed with no CLI on PATH | Generic alias resolves owned registration for status, enable, disable, doctor and uninstall. |
 | S197 | Multiple owned major registrations or unknown fresh install | Refuse ambiguous alias; never guess a major or install a CLI automatically. |
 
-| S198 | One-step PowerShell install from any directory | Install global skill, resolve actual global path, enable selected hook, run local doctor; stop on native command failure. |
-| S199 | One-step setup with an existing conflicting OpenCode major | Preserve existing registration; report conflict without silently removing or switching it. |
-| S200 | Local ZIP setup with disabled switch | Install from extracted release, register disabled hook, verify local fixture; never change trust or execution policy. |
-| S201 | Execute the remote PowerShell installer | Download the trusted script only; use the repository as the Skills CLI source without manual cloning or extraction. |
-| S202 | Interactive agent selection | Preserve the native Skills CLI agent menu and global scope; never pass its noninteractive or agent flags. |
+| S198 | Hook-only PowerShell setup from any directory | Resolve installed skill, register selected hook, run local doctor; never install or update the skill. |
+| S199 | Hook setup with an existing conflicting OpenCode major | Preserve existing registration; report conflict without silently removing or switching it. |
+| S200 | Local script setup with disabled switch | Register disabled hook against the installed skill; verify local fixture; never change trust or execution policy. |
+| S201 | Execute the remote PowerShell installer | Download the trusted script only; no clone, npm or Skills CLI invocation. |
+| S202 | Skill installation is independent | User chooses their usual installation mechanism; the hook installer never invokes agent selection or changes skill files. |
 | S203 | Select multiple hook integrations | Register and verify only explicitly selected hosts; refuse multiple OpenCode choices before hook mutation. |
-| S204 | Skip optional hooks or register disabled | Leave all existing hooks unchanged on skip; no Python needed for skill-only setup; verify disabled hooks when requested. |
-| S205 | Failed, cancelled or stale skill installation | Stop on native error or stale installed version; allow user to exit before modifying hooks after cancellation. |
+| S204 | Skip optional hooks or register disabled | Leave all existing hooks unchanged on skip; no Python required on skip; verify disabled hooks when requested. |
+| S205 | Missing or stale installed skill | Refuse hook changes and direct user to install or update the skill separately. |

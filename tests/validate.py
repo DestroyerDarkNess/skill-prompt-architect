@@ -35,7 +35,7 @@ match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets|evolution)/[^)]+)\)', full)
 check(len(set(paths)) == 13, 'reference index coverage')
-check("version: '5.5.4'" in front, 'version metadata')
+check("version: '5.5.5'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -46,7 +46,7 @@ for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'reference
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g' in readme, 'optional generic install command')
-check('**v5.5.4**' in readme, 'README version')
+check('**v5.5.5**' in readme, 'README version')
 check('npx skills@latest list -g' in readme and 'native installation/loading mechanism' in readme, 'optional generic verification and native installation')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
@@ -195,7 +195,7 @@ check((ROOT / 'tests/test_prompt_hook.py').is_file(), 'prompt hook tests')
 check('Manual generation remains the default' in dispatcher and 'Never recursively intercept compiler calls' in dispatcher, 'optional hook dispatch')
 for theme in ('light', 'dark'):
     check((ROOT / f'assets/readme/hooks-{theme}.svg').is_file(), f'hook artwork {theme}')
-print('PASS: v5.5.4 optional host-neutral prompt hook resources.')
+print('PASS: v5.5.5 optional host-neutral prompt hook resources.')
 
 for file in ('scripts/install_hook.py', 'scripts/compiler_bridge.py', 'hooks/install.md', 'hooks/integrations/host_hook.py', 'hooks/integrations/opencode-common.js', 'hooks/integrations/opencode-v1.js', 'hooks/integrations/opencode-v2.js'):
     check((SKILL / file).is_file(), f'missing integration resource {file}')
@@ -203,6 +203,6 @@ check((ROOT / 'tests/test_hook_integration.py').is_file(), 'hook integration tes
 check('same-turn activation' in dispatcher and 'not a separate pre-LLM compilation' in dispatcher, 'explicit inline/strict boundary')
 print('PASS: optional multi-host integration and compiler bridge resources.')
 
-check((ROOT / "install.ps1").is_file(), "one-step PowerShell installer")
-check((ROOT / "tests/test_one_step_install.py").is_file(), "one-step installation regression tests")
-print("PASS: one-step skill + hook installation resources.")
+check((ROOT / "install.ps1").is_file(), "hook-only PowerShell installer")
+check((ROOT / "tests/test_one_step_install.py").is_file(), "hook-only installation regression tests")
+print("PASS: hook-only installation resources.")

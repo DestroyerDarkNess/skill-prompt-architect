@@ -12,22 +12,16 @@ REMOTE = "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/Destr
 
 
 class OneStepInstallTests(unittest.TestCase):
-    def test_optional_harness_and_remote_source(self):
+    def test_optional_harness(self):
         self.assertNotIn('[Parameter(Mandatory = $true)]', SCRIPT)
         match = re.search(r'\[ValidateSet\(([^)]+)\)\]', SCRIPT)
         self.assertEqual(set(re.findall(r"'([^']+)'", match.group(1))), HOSTS)
         self.assertIn('[string[]]$Harness', SCRIPT)
-        self.assertIn("$repo = 'DestroyerDarkNess/skill-prompt-architect'", SCRIPT)
-        self.assertIn('$Source = $repo', SCRIPT)
-        self.assertIn('$Source = $PSScriptRoot', SCRIPT)
+        self.assertNotIn('[string]$Source', SCRIPT)
 
-    def test_native_menu_not_suppressed(self):
-        command = next(line for line in SCRIPT.splitlines() if line.startswith('& $npx.Source'))
-        self.assertEqual(command, '& $npx.Source --yes skills@latest add $Source --skill skill-prompt-architect -g')
-        # npm --yes precedes package name; Skills CLI gets no --yes/-y or --agent/-a.
-        args = command.split('skills@latest', 1)[1].split()
-        self.assertFalse({'-y', '--yes', '-a', '--agent', '--all'}.intersection(args))
-        self.assertLess(SCRIPT.index(command), SCRIPT.index('Read-Host'))
+    def test_never_installs_skill(self):
+        self.assertNotRegex(SCRIPT, r'(?i)\bnpx\b|\bnpm\b|skills@latest|Invoke-WebRequest|Invoke-RestMethod|\bgit clone\b')
+        self.assertIn('never installs or updates the skill', SCRIPT)
 
     def test_absolute_installed_location_and_override(self):
         self.assertIn("Join-Path $HOME '.agents\\skills\\skill-prompt-architect'", SCRIPT)
@@ -36,11 +30,11 @@ class OneStepInstallTests(unittest.TestCase):
         self.assertNotRegex(SCRIPT, r'(?im)^\s*(cd|Set-Location)\b')
 
     def test_native_failures_checked_in_order(self):
-        steps = ['& $npx.Source', '& $python.Source @pythonPrefix -c', '& $python.Source @pythonPrefix @hookArgs', '& $python.Source @pythonPrefix $installer doctor --host $selected']
+        steps = ['& $python.Source @pythonPrefix -c', '& $python.Source @pythonPrefix @hookArgs', '& $python.Source @pythonPrefix $installer doctor --host $selected']
         indices = [SCRIPT.index(step) for step in steps]
         self.assertEqual(indices, sorted(indices))
         for line, following in zip(SCRIPT.splitlines(), SCRIPT.splitlines()[1:]):
-            if line.strip().startswith(('& $python.Source ', '& $npx.Source ')):
+            if line.strip().startswith(('& $python.Source ',)):
                 self.assertIn('$LASTEXITCODE -ne 0', following)
 
     def test_menu_has_all_hosts_and_multi_select(self):
@@ -57,7 +51,7 @@ class OneStepInstallTests(unittest.TestCase):
         self.assertLess(skip, SCRIPT.index('Get-Command python.exe'))
         self.assertIn('Hook setup skipped. No hook was changed.', SCRIPT)
         self.assertIn('existing hooks unchanged', SCRIPT)
-        self.assertIn('If the previous installation was cancelled, choose 0', SCRIPT)
+        self.assertNotIn('previous installation', SCRIPT)
         self.assertIn("if ($activation -eq '0')", SCRIPT)
 
     def test_disabled_registration_is_verified(self):
@@ -80,18 +74,20 @@ class OneStepInstallTests(unittest.TestCase):
 
     def test_stale_version_guard_precedes_mutation(self):
         self.assertLess(SCRIPT.index('Select-String -LiteralPath $skillFile'), SCRIPT.index('foreach ($selected in $Harness)'))
-        self.assertIn("-lt [version]'5.5.4'", SCRIPT)
+        self.assertIn("-lt [version]'5.5.2'", SCRIPT)
         self.assertIn('No hook was changed', SCRIPT)
 
-    def test_readme_one_remote_command_and_two_menus(self):
-        section = README.split('### Install skill + hook in one step', 1)[1].split('| Host | Installed activation', 1)[0]
+    def test_readme_separate_skill_and_hook_commands(self):
+        section = README.split('### Install optional hooks', 1)[1].split('| Host | Installed activation', 1)[0]
         self.assertEqual(section.count(REMOTE), 1)
         self.assertIn(REMOTE, GUIDE)
-        self.assertIn('Two menus, one command', section)
+        self.assertIn('Install the skill separately first', section)
+        self.assertIn('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g', section)
+        self.assertIn('never invokes Skills CLI', section)
         self.assertIn('No clone, no manual download, no directory changes', section)
         self.assertIn('Choose one or several numbers, separated by commas: 1,3', section)
         self.assertIn('Publish this release to `main`', section)
-        self.assertIn('Review the source first', section)
+        self.assertIn('Review the [installer](install.ps1)', section)
         self.assertNotIn('npx --yes skills@latest add', section)
 
     def test_readme_documents_local_zip_and_conflict(self):
@@ -99,7 +95,7 @@ class OneStepInstallTests(unittest.TestCase):
         self.assertIn('**Never install both OpenCode majors**', README)
         self.assertIn('not a forced runtime refresh', README)
         self.assertIn('not** live host verification', README)
-        self.assertIn('Python 3.9+ is required only if you choose hooks', README)
+        self.assertIn('requires Python 3.9+ and an already installed skill', README)
 
 
 if __name__ == '__main__':

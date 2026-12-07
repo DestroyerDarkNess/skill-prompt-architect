@@ -4,7 +4,7 @@ description: >-
   Designs, audits, and optimizes copy-paste-ready prompts for any task, project, research, creative work, or agent workflow. Discovers installed agent skills, maps them to phases, selects prompt and context engineering techniques, and produces executable instructions with explicit constraints and acceptance criteria. Use when asked to create, improve, rewrite, structure, or orchestrate a prompt, including Spanish requests such as crear un prompt, mejorar un prompt, or usar mis skills. Supports Auto (default), Light and Full, plus Hybrid (default), Greenfield and Brownfield project lifecycles. Also manages opt-in local preferences, feedback, and adaptive strategy evolution. Coordinates research, requirements, strategy, critique, planning, consistency and context through adaptive orchestration. Supports optional knowledge, skill intelligence, gap discovery, benchmarking and prompt optimization. Do not execute the underlying task unless separately requested.
 compatibility: Any Agent Skills-compatible host. Core instructions are harness-, model-, provider- and domain-agnostic. Native discovery or an authorized read-only inventory when available; Python 3.9+ for optional local validation, memory and evaluation.
 metadata:
-  version: '5.5.4'
+  version: '5.5.5'
 ---
 
 # Skill Prompt Architect — independent workflows

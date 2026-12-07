@@ -1,4 +1,4 @@
-# Optional host hook installer — v5.5.4
+# Optional host hook installer — v5.5.5
 
 Install the skill through the host's normal Agent Skills installation mechanism first. The installer below registers an optional adapter only; it does not install the skill or a model. Python 3.9+ is required. Host versions must implement the documented hook event; installation by itself is not evidence of runtime support.
 
@@ -15,17 +15,17 @@ Install the skill through the host's normal Agent Skills installation mechanism 
 
 The installed adapters intentionally use **same-turn activation**: the current agent reads the actual skill, prepares an internal master prompt and continues the original authorized task without user copy/paste. They do not generate a master prompt in Python, call a second LLM, or claim that the first LLM request contains a separately compiled master prompt. They rely on the agent honoring the activation instruction and accessing the skill. The instruction is static except for trusted enum configuration; user text and compiled text are never inserted at developer/system privilege. The strict protocol remains a separate path for hosts that can provide an actual compiler and correct user-level delivery.
 
-### One-step installation on Windows
+### Hook-only installation on Windows
 
-From any interactive PowerShell terminal, use the single remote command after this release is published to `main`:
+Install the skill separately with your usual Agent Skills mechanism (v5.5.2 or newer). From any interactive PowerShell terminal, use the single remote command after this release is published to `main`:
 
 ```powershell
 & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/DestroyerDarkNess/skill-prompt-architect/main/install.ps1')))
 ```
 
-Review the script in the repository before executing remote code. The script calls `npx skills@latest add` with global scope and the native interactive agent menu intact. Then a separate hook menu lets you choose one or several hosts, enable or register them disabled, or skip hook setup without changing existing hooks. If the native installation was cancelled, select `0`. Only select hooks for hosts where the skill was installed. No manual cloning or directory changes are required. Python 3.9+ is checked only for hook installation.
+Review the script before executing remote code. It only registers optional hooks; it never invokes npm or Skills CLI, installs or updates the skill. The menu lets you choose one or several hosts, enable or register hooks disabled, or select `0` to exit without changes. Python 3.9+ is required. No manual cloning or directory changes are required.
 
-For a trusted extracted release, run `.\install.ps1` from the repository root. Optional `-Harness codex,opencode-v1` bypasses the hook selection menu, but not the native Skills CLI menu. Accepted identifiers: `codex`, `claude-code`, `gemini-cli`, `opencode`, `opencode-v1`, `opencode-v2`. The script uses its local repository when available, otherwise the remote GitHub repository; `-Source` overrides it. `-Disabled` registers hooks without enabling them, and `-SkillRoot` overrides the installed path. The installer checks the installed skill version, preserves conflicting OpenCode registrations, and reports local verification separately from live execution. It does not change trust or execution policy. Existing registrations retain their runtime; to refresh an adapter, use the explicit uninstall/reinstall procedure below.
+For a trusted extracted release, run `.\install.ps1` from the repository root. Optional `-Harness codex,opencode-v1` bypasses selection. Accepted identifiers: `codex`, `claude-code`, `gemini-cli`, `opencode`, `opencode-v1`, `opencode-v2`. `-Disabled` registers hooks without enabling them; `-SkillRoot` overrides the installed global path. The installer checks the installed skill version, preserves conflicting OpenCode registrations, and reports local verification separately from live execution. It does not change trust or execution policy. Existing registrations retain their runtime; to refresh an adapter, use the explicit uninstall/reinstall procedure below.
 
 ### Manual installation on Windows, macOS or Linux
 

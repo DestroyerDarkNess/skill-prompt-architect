@@ -1,34 +1,16 @@
-# Interactive, user-scoped skill + optional hook installation. PowerShell 5.1+.
+# Interactive, user-scoped hook-only installation. PowerShell 5.1+.
 [CmdletBinding()]
 param(
     [ValidateSet('codex','claude-code','gemini-cli','opencode','opencode-v1','opencode-v2')]
     [string[]]$Harness,
-    [string]$Source,
     [string]$SkillRoot = (Join-Path $HOME '.agents\skills\skill-prompt-architect'),
     [switch]$Disabled
 )
 $ErrorActionPreference = 'Stop'
-$repo = 'DestroyerDarkNess/skill-prompt-architect'
-if ([string]::IsNullOrWhiteSpace($Source)) {
-    if ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'skills\skill-prompt-architect\SKILL.md') -PathType Leaf)) {
-        $Source = $PSScriptRoot
-    } else {
-        $Source = $repo
-    }
-}
-# Prefer the native Windows shim; never change the execution policy.
-$npx = Get-Command npx.cmd, npx -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $npx) { throw 'Node.js/npm (npx) is required. Install it and reopen PowerShell.' }
-Write-Host "`n[1/2] Install or update Skill Prompt Architect" -ForegroundColor Cyan
-Write-Host 'Choose your agents in the native Skills CLI menu. Installation scope is global.'
-# --yes belongs to npm/npx, not to the skills CLI. No -y or -a after the package name.
-& $npx.Source --yes skills@latest add $Source --skill skill-prompt-architect -g
-if ($LASTEXITCODE -ne 0) { throw 'Skill installation failed; no hook was changed.' }
-
-Write-Host "`n[2/2] Optional automatic prompt hooks" -ForegroundColor Cyan
+Write-Host "`nSkill Prompt Architect - optional automatic prompt hooks" -ForegroundColor Cyan
+Write-Host 'This script registers hooks only. It never installs or updates the skill.'
 if (-not $Harness) {
     Write-Host 'Select hooks only for agents where you completed the skill installation.'
-    Write-Host 'If the previous installation was cancelled, choose 0. No hooks will be changed.'
     $choices = @{
         '1' = 'opencode-v1'
         '2' = 'opencode-v2'
@@ -76,9 +58,9 @@ if (-not $Harness) {
 }
 $Harness = @($Harness | Select-Object -Unique)
 if (@($Harness | Where-Object { $_ -like 'opencode*' }).Count -gt 1) { throw 'Choose only one OpenCode option.' }
-# A skill-only installation does not require Python. Check it before any hook changes.
+# Check prerequisites before any hook changes.
 $python = Get-Command python.exe, python, py.exe, py -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $python) { throw 'Skill installation finished; Python 3.9+ is required only for the hooks. Install Python and run setup again.' }
+if (-not $python) { throw 'Python 3.9+ is required for hooks. Install Python and run setup again.' }
 $pythonPrefix = @()
 if ($python.Name -match '^py(\.exe)?$') { $pythonPrefix = @('-3') }
 & $python.Source @pythonPrefix -c 'import sys; sys.exit(0 if sys.version_info >= (3,9) else 1)'
@@ -86,12 +68,12 @@ if ($LASTEXITCODE -ne 0) { throw 'Python 3.9 or later is required for hooks. No 
 $installer = Join-Path $SkillRoot 'scripts\install_hook.py'
 $skillFile = Join-Path $SkillRoot 'SKILL.md'
 if (-not (Test-Path -LiteralPath $installer -PathType Leaf) -or -not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
-    throw "Installed skill not found at $SkillRoot. Check the Skills CLI installation summary; use -SkillRoot with the actual global path. No hook was changed."
+    throw "Installed skill not found at $SkillRoot. Install the skill separately using your normal installation method, or pass -SkillRoot with its actual path. No hook was changed."
 }
-# Refuse to continue with a stale installation if the previous CLI step was cancelled or did not update it.
+# Require the compatible hook installer (v5.5.2 fixed the OpenCode alias).
 $version = Select-String -LiteralPath $skillFile -Pattern "^\s+version:\s*['`"]?([0-9]+\.[0-9]+\.[0-9]+)" | Select-Object -First 1
-if (-not $version -or [version]($version.Matches[0].Groups[1].Value) -lt [version]'5.5.4') {
-    throw 'The installed skill is older than v5.5.4 or its version is unknown. Complete the Skills CLI update first. No hook was changed.'
+if (-not $version -or [version]($version.Matches[0].Groups[1].Value) -lt [version]'5.5.2') {
+    throw 'The installed skill is older than v5.5.2 or its version is unknown. Update the skill separately first. No hook was changed.'
 }
 $verified = @()
 $failed = @()

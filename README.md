@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-[![Version](https://img.shields.io/badge/version-5.5.4-18181b?style=flat)](#project-lifecycle)
+[![Version](https://img.shields.io/badge/version-5.5.5-18181b?style=flat)](#project-lifecycle)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-0969da?style=flat)](https://agentskills.io/specification)
 [![Stars](https://img.shields.io/github/stars/DestroyerDarkNess/skill-prompt-architect?style=flat&logo=github)](https://github.com/DestroyerDarkNess/skill-prompt-architect/stargazers)
 [![Issues](https://img.shields.io/github/issues/DestroyerDarkNess/skill-prompt-architect?style=flat)](https://github.com/DestroyerDarkNess/skill-prompt-architect/issues)
@@ -33,23 +33,26 @@ Use the architect manually, or install an optional hook once and write ordinary 
   </picture>
 </p>
 
-### Install skill + hook in one step (Windows PowerShell)
+### Install optional hooks (Windows PowerShell)
 
-**No clone, no manual download, no directory changes.** Close the agents you want to configure, then paste this single command into an interactive PowerShell terminal:
+**Install the skill separately first** using your usual Agent Skills installation method. For example:
+
+```powershell
+npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g
+```
+
+The native Skills CLI controls agent selection. Agents in its **Universal (.agents/skills)** group are included automatically; they do not need to be selected again under Additional agents.
+
+**Hook setup only:** close the hosts you want to configure, then paste this single command from any interactive PowerShell terminal:
 
 ```powershell
 & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/DestroyerDarkNess/skill-prompt-architect/main/install.ps1')))
 ```
 
-The command downloads and executes the public [installer](install.ps1). Review the source first and run it only if you trust the repository. It requires Node.js/npm (`npx`) and internet access; Python 3.9+ is required only if you choose hooks. Publish this release to `main` before using the remote command.
-
-**Two menus, one command:**
-
-1. The native `npx skills@latest` installer lets you select the agents that receive the skill, using global scope. It retains its normal confirmation prompts; no automatic agent selection is forced.
-2. The installer then offers an independent hook menu. Select one or several supported hosts, choose whether to enable their hooks, or select `0` to finish without changing hooks. Choose only hosts where you completed the skill installation.
+Review the [installer](install.ps1) before executing remote code and run it only if you trust the repository. Publish this release to `main` before using the remote command. The script requires Python 3.9+ and an already installed skill (v5.5.2 or newer). It **never invokes Skills CLI, installs or updates the skill, or requires npm**. No clone, no manual download, no directory changes.
 
 ```text
-[2/2] Optional automatic prompt hooks
+Skill Prompt Architect - optional automatic prompt hooks
   1. OpenCode 1.x (CLI / Desktop)
   2. OpenCode 2.x (CLI / Desktop)
   3. Codex (CLI / Desktop)
@@ -61,12 +64,12 @@ Choose one or several numbers, separated by commas: 1,3
 Enable selected hooks? [Y/n] (0 to cancel): Y
 ```
 
-The example selects the OpenCode 1.x and Codex hooks. Other Agent Skills-compatible hosts can use the skill manually even if they do not yet have an adapter. **Never install both OpenCode majors**; choose the actual major in Desktop without requiring the CLI. The installer refuses conflicting registrations instead of removing them. Existing owned registrations are reused; this is not a forced runtime refresh. If the native installation was cancelled, select `0` to avoid hook changes.
+Choose only hosts where the skill is available. **Never install both OpenCode majors**; select the actual major in Desktop without requiring the CLI. Existing conflicting registrations are preserved. Existing owned registrations are reused; this is not a forced runtime refresh. Select `0` to exit without changes.
 
 <details>
-<summary><strong>Local ZIP, explicit hook selection and custom paths</strong></summary>
+<summary><strong>Local script, explicit hook selection and custom paths</strong></summary>
 
-If you already downloaded the release, run `.\install.ps1` from its extracted root, or specify a host directly using `.\install.ps1 -Harness codex`. `-Harness opencode-v1,codex` selects multiple hooks, while `-Disabled` registers them disabled. The native Skills CLI menu is retained. `-Source` overrides the source; `-SkillRoot` overrides the installed global directory (`~/.agents/skills/skill-prompt-architect` by default). No execution-policy change or administrator permissions are requested.
+Run `.\install.ps1` from a trusted extracted release, or specify `.\install.ps1 -Harness codex`. `-Harness opencode-v1,codex` selects multiple hooks, while `-Disabled` registers them disabled. `-SkillRoot` overrides the installed global directory (`~/.agents/skills/skill-prompt-architect` by default). No execution-policy change or administrator permissions are requested.
 
 </details>
 
@@ -129,7 +132,7 @@ See the [strict workflow](skills/skill-prompt-architect/hooks/workflow.md) for c
 
 ## Project Lifecycle
 
-**v5.5.4** — Optional Host Hook Installer, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
+**v5.5.5** — Optional Host Hook Installer, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
 
 <p align="center">
   <picture>
@@ -194,9 +197,9 @@ By default, [Auto routing](#smart-routing) chooses one engineering engine based 
 
 ## Getting Started
 
-**Want automatic activation?** Use the [one-command skill + hook installation](#install-skill--hook-in-one-step-windows-powershell) above. No need to install the skill separately.
+Install the skill normally first. For optional automatic activation, run the [hook-only PowerShell installer](#install-optional-hooks-windows-powershell) afterward.
 
-For manual invocation only, install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
+For manual invocation or later hook activation, install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
 
 ```bash
 npx skills@latest add DestroyerDarkNess/skill-prompt-architect
