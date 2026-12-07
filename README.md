@@ -1,6 +1,6 @@
 # Skill Prompt Architect
 
-**v3.2.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
+**v3.3.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
 
 ## Installation
 
@@ -132,22 +132,22 @@ For example:
 
 > Create a prompt for a new Python/FastAPI REST API. Use Comprehensive coverage, including language, ecosystem, framework, architecture, modularity, code quality, testing and review. Execute immediately after a short design plan.
 
-Exactly one profile is selected automatically unless you specify one. In Full, a small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. In Light, ordinary greenfield work defaults to Balanced. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+Exactly one profile is selected automatically unless you specify one. In Full, a small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. Restored Light uses the original v2.1 profile defaults: Comprehensive for greenfield software, Balanced for ordinary features, Minimal for narrow edits. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
 
-## What's New in v3.2.0 — Light and Full engineering modes
+## What's New in v3.3.0 — Restored v2.1 Light and independent Full
 
 Choose a mode in your request, without installing a second skill:
 
 | Mode | Selection behavior | Recommended use |
 |---|---|---|
-| **Light** | v2.1-inspired pragmatic selection: prefer the most useful compatible specialists, compare actual instructions, resolve overlap and conflicts, retain distinct material work or provide concrete residual checks. | Everyday projects, compact modular code, a coherent toolchain and fewer unnecessary skill workflows. |
+| **Light** | Original v2.1 workflow and reference files, independently routed; prioritize material coverage and compatible specialists, with a small regression guard. | Everyday projects, idiomatic modular code, coherent toolchain and delegated implementation choices. |
 | **Full** (default) | Original v3.0 strict specialist coverage: retain distinct applicable specialists, independently search architecture/module design, require full evidence for equivalence. | Complex projects and exhaustive specialist coverage. |
 
 > Use skill-prompt-architect in Light mode to create a prompt for a new FastAPI API. Keep it modular, use the best compatible skills, and execute immediately after a brief plan.
 
 > Use skill-prompt-architect in Full mode to create a prompt for a new Rust service with comprehensive engineering coverage.
 
-Mode is separate from Minimal/Balanced/Comprehensive profiles, design depth, and the opt-in memory levels. Light defaults to Balanced for ordinary new projects, but never waives testing, architecture/design deliverables, security or verification. It is not a hard skill-count cap. Full remains the default for backward compatibility. A one-time mode request never changes preferences. With memory explicitly enabled, save a default using:
+Mode is separate from Minimal/Balanced/Comprehensive profiles, design depth, and the opt-in memory levels. Light restores the v2.1 Comprehensive default for new projects and never waives testing, architecture/design deliverables, security or verification. It is not a hard skill-count cap. Full remains the default for backward compatibility. A one-time mode request never changes preferences. With memory explicitly enabled, save a default using:
 
 ```bash
 python scripts/evolution.py set-pref selection_mode Light
@@ -156,9 +156,11 @@ python scripts/evolution.py context --domain software --stack python fastapi --s
 
 Use `set-pref selection_mode Full` to change the saved mode, or `forget-pref selection_mode` to restore the default. Strategies and reflections are separated by mode; existing v3.0 runs remain Full and the database stays compatible. No automatic source edits or memory activation.
 
-Light now freezes scope before skill selection, compares actual competing approaches, keeps one coherent toolchain per responsibility, delegates implementation detail within a small modular design, and requires a downstream anti-overengineering review. It does not turn optional skill recommendations into mandatory features. The separate [Light engineering policy](skills/skill-prompt-architect/references/light-engineering.md) defines this behavior; Full retains the v3.0/v3.1 policy. The strict Light ledger audit is available with `python scripts/audit_plan.py --strict-light <ledger.json>` from the installed skill directory.
+Light runs the actual archived v2.1 instruction body, eight original reference files and original template in `profiles/light-v2.1/`. It does not load the v3.2 Light policy or Full gates. Its [compatibility guard](skills/skill-prompt-architect/profiles/light-compatibility.md) protects modular package organization, independent functional services, semantic correctness and conflict resolution without creating a new minimization algorithm. Full runs its existing workflow in `full-workflow.md`. The old strict-Light ledger remains available only for historical compatibility; it is not a gate for restored Light.
 
-Light is inspired by v2.1, not a byte-for-byte rollback. Actual code quality depends on the model, task, skill inventory and execution; the package does not guarantee reproducing a prior output.
+Memory stays opt-in. Earlier Light runs are kept in SQLite but excluded from restored Light strategy/reflection retrieval; confirmed preferences and Full history remain usable. New Light runs are tagged automatically. This prevents the previous minimalizing strategy from being reapplied through memory.
+
+Actual code depends on the model, task, inventory, context and execution. This is a restoration of the exact v2.1 instruction baseline, not a guarantee of the same output or a measured quality improvement. The original v2.1 output selected ten skills, not just one.
 
 ## What's New in v3.0.0 — Adaptive Evolution
 
@@ -227,7 +229,11 @@ skill-prompt-architect/
 ├── .gitignore
 ├── skills/
 │   └── skill-prompt-architect/
-│       ├── SKILL.md
+│       ├── SKILL.md            # mode dispatcher + shared memory
+│       ├── full-workflow.md    # existing Full workflow
+│       ├── profiles/
+│       │   ├── light-compatibility.md
+│       │   └── light-v2.1/     # original workflow, references, assets
 │       ├── scripts/
 │       │   ├── audit_plan.py
 │       │   └── evolution.py
@@ -323,4 +329,4 @@ This is not a mirror of the full Prompt Engineering Guide and does not include i
 
 ## Light versus Full regression reference
 
-See [tests/mode-regression.md](tests/mode-regression.md) for a normalized comparison of the supplied v2.1 and v3.0 API prompts and manual evaluation criteria for the same task. The automated suite checks declared scope and conflict decisions, not LLM-generated code. Compare both modes with the same model, inventory, input and execution environment before claiming code-quality improvement.
+See [tests/mode-regression.md](tests/mode-regression.md) for a normalized comparison of the supplied v2.1 and v3.0 API prompts and manual evaluation criteria for the same task. The automated suite checks declared scope and conflict decisions, the archived baseline hashes, and memory isolation, not LLM-generated code. Compare both modes with the same model, inventory, input and execution environment before claiming code-quality improvement.

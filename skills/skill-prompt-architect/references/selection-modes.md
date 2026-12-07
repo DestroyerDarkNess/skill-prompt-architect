@@ -1,5 +1,7 @@
 # Light and Full selection modes
 
+> Legacy policy retained for Full workflow compatibility and historical ledger tests. Current Light generation must use the archived v2.1 workflow dispatched by SKILL.md, not the Light instructions below.
+
 These are user-facing selection policies, independent of the existing Minimal/Balanced/Comprehensive coverage profiles, design depth, and the memory CLI's off/memory/strategy/proposal levels. This document is normative: where another reference requires retaining every specialist, that rule applies unchanged to Full; Light follows the explicit exception below. All shared truthfulness, scope, requirement coverage, architecture, safety, testing, approval and verification gates remain mandatory. Neither mode guarantees code quality or a fixed number of skills.
 
 ## Resolve mode before ranking

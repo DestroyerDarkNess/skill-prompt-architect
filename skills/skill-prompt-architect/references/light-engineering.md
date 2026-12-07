@@ -1,5 +1,7 @@
 # Light engineering — pragmatic delivery (v2.1 behavior)
 
+> Legacy policy retained for Full workflow compatibility and historical ledger tests. Current Light generation must use the archived v2.1 workflow dispatched by SKILL.md, not the Light instructions below.
+
 **Normative only in Light.** Full continues its original v3.0/v3.1 coverage and drafting policies unchanged. Light is a distinct implementation strategy, not merely a shorter Full prompt or a cap on skills, files, lines, tests or tokens. The target is the simplest correct, idiomatic and maintainable implementation of the requested task. Apply these rules before selecting skills, while drafting, and in downstream instructions. For nonsoftware tasks use the same scope and conflict principles with appropriate artifacts and verification.
 
 ## L1 — Freeze the requested outcome before selection

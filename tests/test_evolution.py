@@ -126,4 +126,18 @@ class EvolutionTests(unittest.TestCase):
     def test_34_mode_reset(self):
         self.enable(); self.cli('set-pref','selection_mode','Light'); self.cli('forget-pref','selection_mode'); self.assertEqual(self.context()['selection_mode'],'Full')
 
+    def test_35_restored_light_ignores_previous_policy(self):
+        self.enable()
+        rid=self.run_record(selection_mode='Light'); self.feedback(rid,lessons=['overengineering'])
+        import sqlite3
+        with sqlite3.connect(self.db) as db:
+            ctx=json.loads(db.execute('SELECT context FROM runs WHERE id=?',(rid,)).fetchone()[0]); ctx.pop('workflow'); db.execute('UPDATE runs SET context=? WHERE id=?',(json.dumps(ctx),rid))
+        self.assertEqual(self.context('--selection-mode','Light')['strategies'],[])
+        self.assertEqual(self.context('--selection-mode','Light')['reflections'],[])
+        self.assertEqual(self.cli('status')['counts']['runs'],1)
+        self.feedback(self.run_record(selection_mode='Light'),lessons=['good-modularity'])
+        ctx=self.context('--selection-mode','Light')
+        self.assertEqual(ctx['strategies'][0]['samples'],1)
+        self.assertEqual(ctx['reflections'][0]['lessons'],['good-modularity'])
+
 if __name__=='__main__':unittest.main()

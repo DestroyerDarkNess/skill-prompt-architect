@@ -6,4 +6,6 @@ Reflexion: translate structured negative lessons into checks (e.g., `modularity-
 
 Stable technique IDs for the run metadata: `zero-shot`, `few-shot`, `cot`, `meta-prompting`, `self-consistency`, `generate-knowledge`, `prompt-chaining`, `tot`, `rag`, `art`, `ape`, `active-prompt`, `directional-stimulus`, `pal`, `react`, `reflexion`, `multimodal-cot`, `graph-prompting`. The original technique reference defines their semantics. Record only techniques actually selected for the prompt, not all 18 by default.
 
-In Light, apply L1–L5 of [Light engineering](../references/light-engineering.md) to every retrieved strategy or preference. Historical success is advisory, not permission to broaden scope or add a specialist's optional workflow. Keep Full strategies isolated; do not use a successful but larger Full artifact as a Light blueprint.
+In Light, apply the restored [v2.1 workflow](../profiles/light-v2.1/workflow.md) and its [compatibility guard](../profiles/light-compatibility.md). Do not apply the old Light policy or Full specialist gates. Historical success is advisory; restored Light uses only feedback tagged with its own workflow revision.
+
+The v3.3 restored Light workflow tags newly registered Light runs as `light-v2.1` in existing context JSON. Old Light runs remain stored/exportable but are excluded from restored Light strategy and reflection retrieval; Full behavior and confirmed preferences are unchanged. No schema migration is needed.

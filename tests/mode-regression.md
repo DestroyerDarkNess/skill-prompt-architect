@@ -30,3 +30,7 @@ Preserve original v3.0/v3.1 exhaustive specialist coverage, full-equivalence rul
 ## Evaluate actual generated projects
 
 Run both prompts against isolated empty roots. Save model/version/inventory, prompt and code separately. Compare common required behaviors with the same independent test suite, then review module cohesion, navigation depth, duplicated abstractions, dependencies, optional features, reproducibility, failure handling and evidence. Count files/lines only as descriptive indicators; never optimize a count at the expense of correctness. Record user preference separately from test outcomes. No behavioral run is claimed by these fixtures.
+
+## v3.2 Light regression and restored baseline
+
+The observed v3.2 Light output reduced a modular app with separate time/weather/country services and independent endpoints to a flat seven-file package with one endpoint. It also used an observation timestamp as current local time. This is not the target behavior. Restored Light must use the actual v2.1 workflow files and not load the former strict Light policy. Evaluate independent functional behavior, suitable package boundaries, user-preferred maintainability, and correct clock semantics; do not score only by fewer files, fewer skills or shorter prompts. The old Light policy tests are historical ledger compatibility checks. The baseline hash test proves reference restoration, not LLM compliance.

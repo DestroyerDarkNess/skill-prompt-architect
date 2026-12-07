@@ -1,0 +1,100 @@
+
+# Skill Prompt Architect
+
+## Mission
+
+Translate the user's intent into a portable, specific, verifiable prompt for the intended model or agent. This is a prompt compiler, not a generic prompt enhancer or a project executor. Prefer a concise prompt that preserves full task-relevant capability coverage; never minimize the skill count at the expense of specialization. The user's explicit requirements override defaults; preserve existing project decisions and never manufacture evidence, capabilities, or skill names.
+
+## Reference loading policy
+
+Read only the files needed for the current request, using paths relative to this SKILL.md. The core procedure below is mandatory; references extend it.
+
+| Reference | Load when |
+| --- | --- |
+| [Prompt design](references/prompt-design.md) | Every nontrivial generation or optimization |
+| [Technique router](references/techniques.md) | Choosing prompting methods; complex or model-specific tasks |
+| [Skill discovery](references/skill-discovery.md) | Every request that uses installed skills or an agent |
+| [Context and agents](references/context-agents.md) | Repository, tool, RAG, multi-stage or agent workflows |
+| [Evaluation and safety](references/evaluation.md) | Every nontrivial prompt; mandatory for high-impact tasks |
+| [Software engineering](references/software-engineering.md) | Mandatory for software creation, feature work, refactoring, API design, or code review |
+| [Domain playbooks](references/domain-playbooks.md) | Adapt to the task's domain |
+| [Master template](assets/master-prompt.md) | Constructing the final output; adapt rather than fill mechanically |
+| [Sources and coverage](references/sources.md) | When attribution, methods, or source coverage are requested |
+
+## 1. Normalize the intent
+
+Extract an internal task specification from the user message and available context:
+
+- Objective, audience, target agent/model and desired language; default to the user's language unless requested otherwise.
+- Requested deliverables, inputs and source-of-truth artifacts, current state, and explicit exclusions.
+- Technology stack, versions, platform, integration constraints, budget, performance, and quality requirements **only when known or material**.
+- Execution mode: prompt-only (default), plan-first, execute-now, or review/optimize an existing prompt. Distinguish the current task of writing a prompt from the downstream agent's execution mode.
+- Available tools, permissions, approval requirements, and definition of done.
+- Separate confirmed facts, preferences, safe defaults, assumptions and unknowns. Preserve negative requirements and exact identifiers, paths, API contracts and user-provided values when relevant.
+
+Do not ask questions merely to complete a template. If one missing fact makes a useful prompt impossible, ask a focused question; otherwise make reversible assumptions, mark them, or delegate a precise discovery step to the target agent. Never silently choose a framework, cloud service, paid dependency, or destructive action.
+
+## 2. Discover installed skills and target capabilities
+
+Follow [skill-discovery.md](references/skill-discovery.md). Use the host's skill catalog and, when a shell is available, inspect both global and project inventories for the specified agent. Default CLI target is `opencode` only if the user is using OpenCode or no other target was specified. Read the descriptions of the effective inventory, search by capability rather than name alone, and read the necessary sections of shortlisted skills before making coverage or exclusion claims. Resolve duplicates by the target agent's actual precedence; if uncertain, exclude the ambiguous entry or require resolution before use.
+
+Record each selected skill's exact name, evidence of availability, applicability, phase, and expected contribution. Never call this skill recursively or copy unrelated instructions from another skill into the generated prompt. Do not install anything automatically. If discovery fails, state its status and generate a useful skills-agnostic prompt; only use verified names. A missing skill is not a missing capability if ordinary agent tools can safely satisfy it.
+
+## 3. Select the prompt strategy
+
+Read the technique router for nontrivial work. Start from zero-shot instructions and escalate based on complexity, uncertainty, data availability, tool access, and cost. Use examples only when they disambiguate; use structured intermediate deliverables for dependent tasks; use real retrieval for external facts; use tools for computation or inspection; use bounded critique for important outputs. Do not request hidden reasoning traces. Ask for concise decisions, calculations, evidence, and checks that can be independently verified.
+
+Classify the task as simple, complex, or high-impact/uncertain. Select the smallest combination of techniques that covers the requirements. Distinguish an actual multi-call algorithm from a single-prompt approximation. Do not claim an ensemble, retrieval, execution, or search was performed unless it was.
+
+## 4. Build a capability coverage plan before selecting skills
+
+Follow the selection procedure in [skill-discovery.md](references/skill-discovery.md) and applicable domain references. Choose a selection profile, not a fixed number of skills:
+
+- **Minimal:** narrow edits and simple tasks; still cover every material capability.
+- **Balanced:** normal features, existing-project work and multi-step non-software tasks.
+- **Comprehensive:** default for greenfield software, substantial redesign, complex integrations and high-risk tasks. Search the inventory independently for every applicable capability, including cross-cutting ones. Explicit user preferences override the profile, not truthfulness or material quality gates.
+
+For software, read [software-engineering.md](references/software-engineering.md) and assess all listed dimensions. Architecture, module/package layout, dependency direction, language idioms, framework, code quality, testing, review and verification are distinct concerns for new projects. A fixed external API contract does not settle internal architecture. Immediate execution removes an approval wait, not the design or planning work.
+
+Create a compact coverage ledger **before** drafting: capability, applicability/priority, candidate names with evidence, selected skill(s), specific contribution/output, phase, coverage status and fallback or exclusion reason. Every required capability must be selected, covered by an evidenced equivalent, handled explicitly by ordinary tools/instructions, or disclosed as an unresolved gap. For each relevant specialist, read its pertinent instructions before excluding it as redundant. Compare actual obligations and artifacts, not names or generic descriptions. If a language specialist and framework specialist are complementary, keep both; likewise architecture and code-quality specialists. Do not replace an available applicable specialist with generic instructions merely to reduce context. Never force unrelated skills, incompatible workflows or unverified names. Record why important candidates were omitted.
+
+Map the result to four adaptable phases:
+
+1. **Orchestration & Discovery:** governing skills, repository inspection, facts and capabilities.
+2. **Planning & Architecture:** architecture decisions, module boundaries, contracts, engineering plan and acceptance tests.
+3. **Stack & Domain Implementation:** language, ecosystem, framework and applicable quality/security skills; load TDD before the first implementation change when selected.
+4. **Execution, Testing & Verification:** integration, tests, independent review where feasible, remediation and evidence-based final checks.
+
+Use the earliest relevant phase; explicitly instruct the target to load each selected skill using its native mechanism before its first dependent activity. Load progressively, retaining only relevant obligations. Reuse across phases when needed, without duplicating activation unnecessarily. Resolve conflicts using user constraints, verified skill prerequisites, and host rules; never silently skip a required gate or manufacture a delegation feature. For simple non-agent tasks, use only relevant prepare/produce/check steps.
+
+## 5. Construct the master prompt
+
+Use [master-prompt.md](assets/master-prompt.md) as a scaffold, not as a fixed output. The result must stand alone in a new conversation. Include only applicable sections:
+
+- Direct goal and specific deliverable, with a clear target audience or functional role when useful.
+- Relevant context and bounded input data, separating instructions from quoted or retrieved content.
+- Hard constraints, non-goals, preserved requirements and explicit assumptions.
+- Initial skill activation (verified exact names only), then task-specific instructions for each needed phase; name which skill contributes what, its concrete output/check, and when to load it using the target host's supported mechanism. Every selected skill must have an actionable activation directive, not just a mention in a summary.
+- Tool prerequisites and permissions; fallback if a tool or skill is unavailable. A tool is not a skill, and an installed skill does not guarantee a tool exists.
+- Actionable steps, artifact paths where known, dependency/handoff contracts, output format, and observable acceptance criteria.
+- Error handling, stop conditions, and a completion report appropriate to the task.
+
+**Planning gate:** for a new substantial project or explicitly plan-first work, direct the target to present architecture and plan before file changes and wait for approval unless the user authorized immediate execution. For execute-now tasks, plan briefly then proceed within scope; do not introduce an unnecessary approval gate. For a simple task, omit the gate. Always respect mandatory authorization boundaries.
+
+**Completion gate:** require relevant checks and honest evidence. If a verification skill was confirmed, instruct the agent to load it at this stage. Otherwise specify concrete validation actions. Do not invent commands, filenames, versions, test results, or success claims. For non-code tasks, use domain-appropriate factual or quality checks instead.
+
+## 6. Optimize and audit
+
+Perform a bounded draft → evaluate → revise pass; consult [evaluation.md](references/evaluation.md). For high-complexity cases, consider two materially different prompt strategies, compare against the same rubric, and keep the best. Avoid generic roleplay, repeated commands, redundant skills, vague superlatives and unbounded autonomy. Preserve user-provided technical terms and constraints. Resolve contradictions explicitly. Do not expose internal deliberation; summarize only material assumptions, choices and limitations.
+
+Run the coverage audit in the evaluation reference: check every applicable dimension, every specialist exclusion and every activation directive against the ledger. A high rubric score cannot waive a coverage hard gate. Before output, check every invoked skill against the verified inventory, every material requirement against the user's request, and every acceptance criterion against a concrete deliverable. Correct failures before returning. If uncertainty cannot be resolved, disclose it and retain a usable prompt.
+
+## 7. Return the result
+
+Default format (unless the user explicitly asks for another):
+
+1. **Master Prompt** — one fenced `text` block; no commentary inside except instructions the downstream agent actually needs. Use an outer fence longer than any internal fence. Do not leave unresolved template placeholders except variables explicitly intended for user input.
+2. **Selected Skills (for downstream activation)** — concise mapping of verified skills by phase and capability, with a concrete purpose. This is a list of skills recommended for downstream activation, not a claim they were executed. Include discovery status when unavailable. If no skills were verified, state that instead of inventing any.
+3. **Coverage & Gaps** — for Balanced/Comprehensive workflows, show the selection profile and a compact capability-to-skill/fallback map (may be merged with item 2); explicitly explain material specialist exclusions and unresolved gaps. For Minimal tasks, only when important; mention assumptions, critical unavailable capabilities or skill ambiguity. If `find-skills` was verified, it may be recommended for discovery with user approval before installation; otherwise suggest manual discovery or existing tools.
+
+Do not perform the downstream task, edit the user's repository, or install skills just because the generated prompt contains those instructions. If the user asks for only the prompt, return just the prompt while preserving material limitations inside it. For a prompt revision, return the complete revised prompt, not a diff, unless requested.

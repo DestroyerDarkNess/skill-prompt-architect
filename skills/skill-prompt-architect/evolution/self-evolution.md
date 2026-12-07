@@ -4,7 +4,7 @@ The adaptive layer is optional and local. It does not train the model or automat
 
 ## Modes and authorization
 
-- `off` (initial default): no collection or contextual retrieval, no file creation by status/context. The stateless v2.2 workflow remains available.
+- `off` (initial default): no collection or contextual retrieval, no file creation by status/context. The selected stateless Light or Full workflow remains available.
 - `memory`: explicitly confirmed preferences, minimal run metadata, feedback and reflection retrieval.
 - `strategy` (recommended when explicitly enabled): memory plus evidence-gated strategy recommendations computed from matching experience.
 - `proposal`: strategy plus recording source-improvement proposals for review. Never self-apply a patch, run an updater, install skills, or change the hard gates. User approval of a proposed direction is not approval of a specific diff.
@@ -24,3 +24,5 @@ The adaptive layer is optional and local. It does not train the model or automat
 Use `propose RUN_ID selection` (other kinds: `prompt-template`, `evaluation`, `memory-policy`) to register a pending proposal linked to feedback. In a separate review, explain the issue, evidence, affected files, exact proposed change, regression tests and rollback. If the user requests a patch, work in a separate copy or branch; preserve original instructions, run structural and behavioral tests where available, show the diff, and request explicit approval of that diff before applying to the maintained repository. `resolve-proposal ID approved-for-review` records approval of the direction only; `rejected` closes it without change. The CLI never writes source or applies patches. Never weaken shared architecture, mode-specific specialist, provenance, approval, privacy or verification gates. A failed check blocks promotion; use existing version control for source rollback.
 
 If CLI execution, storage or permissions fail, continue without memory and report the limitation when relevant. No background scheduler, network, model calls or external storage are part of this module.
+
+The v3.3 restored Light workflow tags newly registered Light runs as `light-v2.1` in existing context JSON. Old Light runs remain stored/exportable but are excluded from restored Light strategy and reflection retrieval; Full behavior and confirmed preferences are unchanged. No schema migration is needed.

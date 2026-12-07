@@ -1,0 +1,12 @@
+{
+  "assets/master-prompt.md": "5e0b138ca4274423e7923412dd144703f48df5043db2916b5a8edc377a5c9934",
+  "references/context-agents.md": "dfe19c5e1df705553923a6792880d1dbe001bedf9d2b9a6bcf79790b2c04262c",
+  "references/domain-playbooks.md": "2efcfb51a796b372545ad8c7721eda02abf6ce751d9ce1ff3ce48e62a6dd9f51",
+  "references/evaluation.md": "c73df72e19bb6758c6c905a28487bf6bb39f1335cc0fabe12e8b4a309ffd6c1c",
+  "references/prompt-design.md": "86bdff0e889964481cd19fa0031063192ba93fe99806ea798a73a901b3be5b59",
+  "references/skill-discovery.md": "ca2d3fa75bbc860589da5c4ed801adf06658fdbc2ff9a80bb409788b489a9acb",
+  "references/software-engineering.md": "20f251f05ee8081d4c79811ad4ed860547c41084b4769422c21d077f126faf56",
+  "references/sources.md": "edd3d466493379f03a16d4f1302b28330519aad01a18d7293fbbb12d8d6b8db3",
+  "references/techniques.md": "27dee7dc0572be514dda63f138b468179dbcf020d0dcc6fe095395ec759ac772",
+  "workflow.md": "47f2347220cc2290eec79c85179cfe0701fb5a0a8912c2e4d57bec8ec8ae7393"
+}

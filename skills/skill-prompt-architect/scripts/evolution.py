@@ -33,6 +33,7 @@ CHECKS = {'tests','lint','typecheck','build','smoke','manual-review','acceptance
 PROFILES = {'Minimal','Balanced','Comprehensive'}
 MODES = {'off','memory','strategy','proposal'}
 SELECTION_MODES = {'Light', 'Full'}
+LIGHT_WORKFLOW = 'light-v2.1' 
 TOKEN = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,63}\Z')
 
 class Invalid(ValueError): pass
@@ -119,6 +120,8 @@ def matching(db, ctx, selection_mode='Full'):
     rows=db.execute('SELECT r.*, f.rating,f.evidence,f.checks,f.lessons,f.created AS feedback_at FROM runs r JOIN feedback f ON r.id=f.run_id ORDER BY f.created DESC,r.id DESC')
     for r in rows:
         stored=json.loads(r['context'])
+        if selection_mode == 'Light' and stored.get('workflow') != LIGHT_WORKFLOW:
+            continue  # old Light policies are retained in storage, not used for restored workflow
         if stored.get('selection_mode','Full') == selection_mode and stored['domain']==ctx['domain'] and stored['stack']==ctx['stack'] and (stored['project'] is None or stored['project']==ctx['project']): yield r
 
 def strategies(db,ctx,selection_mode='Full'):
@@ -151,6 +154,8 @@ def record_run(db,obj):
     selection_mode=obj.get('selection_mode','Full')
     require(isinstance(selection_mode,str) and selection_mode in SELECTION_MODES,'invalid selection mode')
     ctx['selection_mode']=selection_mode
+    if selection_mode == 'Light':
+        ctx['workflow'] = LIGHT_WORKFLOW
     require(obj['profile'] in PROFILES,'exactly one valid profile required')
     skills=tokens(obj['skills']); techniques=tokens(obj['techniques'])
     require(set(techniques)<=TECHNIQUES,'unknown technique ID')
