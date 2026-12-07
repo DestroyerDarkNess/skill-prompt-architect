@@ -19,8 +19,8 @@ check(match and match.group(1) == SKILL.name and len(match.group(1)) <= 64, 'ski
 match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets|evolution)/[^)]+)\)', text)
-check(len(set(paths)) == 11, 'reference index coverage')
-check("version: '3.0.0'" in front, 'version metadata')
+check(len(set(paths)) == 13, 'reference index coverage')
+check("version: '3.2.0'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -31,7 +31,7 @@ for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'reference
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode' in readme, 'OpenCode GitHub install command')
-check('**v3.0.0**' in readme, 'README version')
+check('**v3.2.0**' in readme, 'README version')
 check('npx skills@latest list -g -a opencode' in readme, 'OpenCode verification command')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
@@ -50,11 +50,12 @@ for profile in ('Minimal', 'Balanced', 'Comprehensive'):
     check(profile in text and profile in selection and profile in readme, f'profile {profile}')
 check('Keep the smallest sufficient set' not in selection, 'obsolete global minimization rule')
 check('2 * relevance + coverage - cost' not in selection, 'obsolete ranking formula')
+check((SKILL / 'references/selection-modes.md').is_file(), 'mode policy')
 check('generic fallback is not a justification' in evaluation, 'specialist coverage hard gate')
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in range(1, 51):
+for n in range(1, 69):
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
@@ -67,6 +68,6 @@ for name in ['self-evolution','user-preferences','adaptive-prompting','experienc
     check((SKILL / 'evolution' / (name+'.md')).is_file(), f'evolution reference {name}')
 check((SKILL / 'scripts/evolution.py').is_file(), 'adaptive CLI')
 check((ROOT / 'tests/test_evolution.py').is_file(), 'adaptive regression tests')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, coverage/activation/architecture gates, 50 regression scenario definitions.')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 68 regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')

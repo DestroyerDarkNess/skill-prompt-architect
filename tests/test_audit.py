@@ -57,4 +57,31 @@ class AuditTests(unittest.TestCase):
     def test_missing_design_artifact(self):
         self.row('modularity').pop('output'); self.fails('Missing design output')
 
+class SelectionModeTests(unittest.TestCase):
+    def setUp(self): self.p = fixture()
+    def row(self, key): return next(r for r in self.p['capabilities'] if r['id'] == key)
+    def fails(self, phrase): self.assertTrue(any(phrase in e for e in module.audit(self.p)), module.audit(self.p))
+    def light(self): self.p.update(selection_mode='Light', profile='Balanced')
+    def pragmatic(self):
+        self.p['verified_skills'].append('alternate-design')
+        candidate = dict(skill='alternate-design', status='pragmatic', retained=['architecture-patterns'], body_evidence='Section A: extra design review', retained_body_evidence='Section B: dependency boundaries', reason='Direct residual review avoids conflicting workflows', residual_action='Check imports against boundary diagram', residual_check='No inward dependency violation')
+        self.row('architecture')['candidates'].append(candidate)
+        return candidate
+    def test_light_default(self): self.light(); self.assertEqual(module.audit(self.p), [])
+    def test_full_default(self): self.p['selection_mode']='Full'; self.assertEqual(module.audit(self.p), [])
+    def test_mode_hybrid(self): self.p['selection_mode']='Light/Full'; self.fails('exactly one selection mode')
+    def test_light_wrong_profile(self): self.p['selection_mode']='Light'; self.fails('defaults to Balanced')
+    def test_light_high_risk(self): self.p.update(selection_mode='Light', high_risk=True); self.assertEqual(module.audit(self.p), [])
+    def test_light_pragmatic(self): self.light(); self.pragmatic(); self.assertEqual(module.audit(self.p), [])
+    def test_full_rejects_pragmatic(self): self.pragmatic(); self.fails('only in Light')
+    def test_light_requires_evidence(self): self.light(); self.pragmatic().pop('body_evidence'); self.fails('evidence/residual coverage incomplete')
+    def test_light_requires_residual_check(self): self.light(); self.pragmatic().pop('residual_check'); self.fails('evidence/residual coverage incomplete')
+    def test_light_no_false_equivalence(self): self.light(); self.pragmatic()['full_equivalence']=True; self.fails('cannot assert equivalence')
+    def test_light_manual_pragmatic(self):
+        self.light(); c=self.pragmatic(); c['retained']=[]; self.row('architecture')['fallback']='Check actual imports manually'; self.assertEqual(module.audit(self.p), [])
+    def test_light_manual_missing_fallback(self): self.light(); self.pragmatic()['retained']=[]; self.fails('manual fallback missing')
+    def test_light_preserves_architecture(self): self.light(); self.p['capabilities'].remove(self.row('architecture')); self.fails('Missing required capability: architecture')
+    def test_light_preserves_security(self): self.light(); self.p['capabilities'].remove(self.row('security')); self.fails('Missing required capability: security')
+    def test_light_preserves_activation(self): self.light(); self.p['activations'][0]['step']=2; self.fails('not before activity')
+
 if __name__ == '__main__': unittest.main()

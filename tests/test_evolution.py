@@ -101,4 +101,29 @@ class EvolutionTests(unittest.TestCase):
     def test_27_export_explicit(self):
         self.enable();rid=self.run_record();self.feedback(rid);out=self.cli('export');self.assertEqual(out['tables']['runs'][0]['id'],rid);self.assertNotIn('prompt',out['tables']['runs'][0])
 
+    def test_28_mode_preference(self):
+        self.enable(); self.cli('set-pref','selection_mode','Light'); self.assertEqual(self.context()['selection_mode'],'Light')
+        self.assertEqual(self.context('--selection-mode','Full')['selection_mode'],'Full'); self.assertEqual(self.context()['selection_mode'],'Light')
+    def test_29_mode_isolation(self):
+        self.enable(); self.promoted(); self.feedback(self.run_record(selection_mode='Light'),lessons=['good-modularity'])
+        full=self.context('--selection-mode','Full'); light=self.context('--selection-mode','Light')
+        self.assertEqual(full['strategies'][0]['samples'],3); self.assertEqual(full['reflections'],[])
+        self.assertEqual(light['strategies'][0]['samples'],1); self.assertEqual(light['strategies'][0]['status'],'experimental'); self.assertEqual(light['reflections'][0]['lessons'],['good-modularity'])
+    def test_30_legacy_run_context(self):
+        self.enable(); rid=self.run_record(); self.feedback(rid)
+        import sqlite3
+        with sqlite3.connect(self.db) as db:
+            ctx=json.loads(db.execute('SELECT context FROM runs WHERE id=?',(rid,)).fetchone()[0]); ctx.pop('selection_mode'); db.execute('UPDATE runs SET context=? WHERE id=?',(json.dumps(ctx),rid))
+        self.assertEqual(self.context()['strategies'][0]['samples'],1); self.assertEqual(self.context('--selection-mode','Light')['strategies'],[])
+    def test_31_invalid_selection_mode(self):
+        self.enable(); self.cli('set-pref','selection_mode','hybrid',ok=False)
+        self.cli('register','-',data=dict(domain='software',stack=['python'],profile='Balanced',skills=[],techniques=[],selection_mode='hybrid'),ok=False)
+    def test_32_stateless_light(self):
+        self.assertEqual(self.context('--selection-mode','Light')['selection_mode'],'Light'); self.assertFalse(self.db.exists())
+    def test_33_scoped_mode(self):
+        self.enable(); self.cli('set-pref','selection_mode','Light','--language','python'); self.cli('set-pref','selection_mode','Full','--project','demo')
+        self.assertEqual(self.context()['selection_mode'],'Light'); self.assertEqual(self.context('--project','demo')['selection_mode'],'Full')
+    def test_34_mode_reset(self):
+        self.enable(); self.cli('set-pref','selection_mode','Light'); self.cli('forget-pref','selection_mode'); self.assertEqual(self.context()['selection_mode'],'Full')
+
 if __name__=='__main__':unittest.main()

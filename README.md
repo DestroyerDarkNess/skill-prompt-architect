@@ -1,6 +1,6 @@
 # Skill Prompt Architect
 
-**v3.0.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
+**v3.2.0** — An Agent Skills-compatible prompt architect for transforming a rough idea into a task-specific, copy-paste-ready prompt, grounded in the skills actually available to the target agent.
 
 ## Installation
 
@@ -132,7 +132,33 @@ For example:
 
 > Create a prompt for a new Python/FastAPI REST API. Use Comprehensive coverage, including language, ecosystem, framework, architecture, modularity, code quality, testing and review. Execute immediately after a short design plan.
 
-Exactly one profile is selected automatically unless you specify one. A small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+Exactly one profile is selected automatically unless you specify one. In Full, a small greenfield API is Comprehensive with lightweight design depth, not a hybrid profile. In Light, ordinary greenfield work defaults to Balanced. The architect first identifies required capabilities, then checks the actual installed inventory for specialists. It will not exclude a language specialist merely because a framework specialist is available, or skip architecture because the public contract is already defined. It avoids genuine duplication by comparing actual instructions, and requires explicit fallbacks when no compatible skill is available. It does not install additional skills automatically.
+
+## What's New in v3.2.0 — Light and Full engineering modes
+
+Choose a mode in your request, without installing a second skill:
+
+| Mode | Selection behavior | Recommended use |
+|---|---|---|
+| **Light** | v2.1-inspired pragmatic selection: prefer the most useful compatible specialists, compare actual instructions, resolve overlap and conflicts, retain distinct material work or provide concrete residual checks. | Everyday projects, compact modular code, a coherent toolchain and fewer unnecessary skill workflows. |
+| **Full** (default) | Original v3.0 strict specialist coverage: retain distinct applicable specialists, independently search architecture/module design, require full evidence for equivalence. | Complex projects and exhaustive specialist coverage. |
+
+> Use skill-prompt-architect in Light mode to create a prompt for a new FastAPI API. Keep it modular, use the best compatible skills, and execute immediately after a brief plan.
+
+> Use skill-prompt-architect in Full mode to create a prompt for a new Rust service with comprehensive engineering coverage.
+
+Mode is separate from Minimal/Balanced/Comprehensive profiles, design depth, and the opt-in memory levels. Light defaults to Balanced for ordinary new projects, but never waives testing, architecture/design deliverables, security or verification. It is not a hard skill-count cap. Full remains the default for backward compatibility. A one-time mode request never changes preferences. With memory explicitly enabled, save a default using:
+
+```bash
+python scripts/evolution.py set-pref selection_mode Light
+python scripts/evolution.py context --domain software --stack python fastapi --selection-mode Light
+```
+
+Use `set-pref selection_mode Full` to change the saved mode, or `forget-pref selection_mode` to restore the default. Strategies and reflections are separated by mode; existing v3.0 runs remain Full and the database stays compatible. No automatic source edits or memory activation.
+
+Light now freezes scope before skill selection, compares actual competing approaches, keeps one coherent toolchain per responsibility, delegates implementation detail within a small modular design, and requires a downstream anti-overengineering review. It does not turn optional skill recommendations into mandatory features. The separate [Light engineering policy](skills/skill-prompt-architect/references/light-engineering.md) defines this behavior; Full retains the v3.0/v3.1 policy. The strict Light ledger audit is available with `python scripts/audit_plan.py --strict-light <ledger.json>` from the installed skill directory.
+
+Light is inspired by v2.1, not a byte-for-byte rollback. Actual code quality depends on the model, task, skill inventory and execution; the package does not guarantee reproducing a prior output.
 
 ## What's New in v3.0.0 — Adaptive Evolution
 
@@ -223,6 +249,7 @@ skill-prompt-architect/
 │           ├── evaluation.md
 │           ├── domain-playbooks.md
 │           ├── software-engineering.md
+│           ├── selection-modes.md
 │           ├── selection-gates.md
 │           ├── audit-ledger.md
 │           └── sources.md
@@ -258,7 +285,7 @@ py -3 -m unittest discover -s tests -p "test_*.py"
 
 This check verifies frontmatter, references, all 18 technique entries, engineering capability dimensions, coverage-audit directives, and GitHub installation commands. No third-party Python dependencies are required.
 
-The executable tests exercise synthetic ledgers, including profile ambiguity, missing architecture, partial equivalence, unverified names, risk-based security and activation ordering. The optional checker is documented in `skills/skill-prompt-architect/references/audit-ledger.md`. Adaptive CLI tests use isolated temporary databases and test persistence, preference scope, feedback, promotion, privacy boundaries and proposal lifecycle. Neither suite validates actual LLM compliance or semantic truth.
+The executable tests exercise synthetic ledgers, including mode-specific exclusions, profile ambiguity, missing architecture, partial equivalence, unverified names, risk-based security and activation ordering. The optional checker is documented in `skills/skill-prompt-architect/references/audit-ledger.md`. Adaptive CLI tests use isolated temporary databases and test persistence, preference scope, feedback, promotion, privacy boundaries and proposal lifecycle. Neither suite validates actual LLM compliance or semantic truth.
 
 The cases in `tests/scenarios.md` are manual behavioral regression tests to run in your agent against controlled inventories; they do not represent previously measured LLM results. The validator cannot prove that an LLM will follow the instructions.
 
@@ -293,3 +320,7 @@ This is not a mirror of the full Prompt Engineering Guide and does not include i
 ## Repository
 
 [github.com/DestroyerDarkNess/skill-prompt-architect](https://github.com/DestroyerDarkNess/skill-prompt-architect)
+
+## Light versus Full regression reference
+
+See [tests/mode-regression.md](tests/mode-regression.md) for a normalized comparison of the supplied v2.1 and v3.0 API prompts and manual evaluation criteria for the same task. The automated suite checks declared scope and conflict decisions, not LLM-generated code. Compare both modes with the same model, inventory, input and execution environment before claiming code-quality improvement.

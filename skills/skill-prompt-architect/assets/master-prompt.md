@@ -22,7 +22,7 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 [Specify expected observations and handling of missing information.]
 
 ## Phase 2 — Planning and architecture
-[Load selected planning, architecture, codebase-design and contract specialists before their respective design activities; never substitute generic instructions for an available distinct specialist. Separate architecture decisions from package/module design, with depth proportional to scope. Specify architecture artifact: rationale, module tree, responsibilities, dependency direction, interfaces, composition and test boundaries as applicable. Define ordered steps and acceptance criteria.]
+[Load selected planning, architecture, codebase-design and contract specialists before their respective design activities; Full never substitutes generic instructions for an available distinct specialist. Light may use a justified concrete residual design procedure, never generic instructions. Separate architecture decisions from package/module design, with depth proportional to scope. Specify architecture artifact: rationale, module tree, responsibilities, dependency direction, interfaces, composition and test boundaries as applicable. Define ordered steps and acceptance criteria.]
 [Plan-first approval gate only when applicable; otherwise proceed within authorization.]
 
 ## Phase 3 — Stack and domain implementation
@@ -39,4 +39,8 @@ Render a standalone prompt in the user's requested language. Remove all inapplic
 
 For a simple non-agent task, collapse to objective, input, constraints and output/check. For a prompt that should output only JSON or another exact format, define the schema and do not require a separate prose report. For an existing repository, instruct the downstream agent to discover real paths and commands rather than inventing them. For external research, specify sources and citation requirements. For examples, insert original or user-supplied demonstrations only when necessary; keep examples clearly separate from current input.
 
-Before rendering, reconcile the scaffold with the capability ledger: every selected skill must be explicitly activated at the right point, with a contribution and check; every required capability must have coverage or an explicit fallback/gap. Outside the prompt, report profile, selected skills, coverage and material exclusions unless the user requests prompt-only.
+Before rendering, reconcile the scaffold with the capability ledger: every selected skill must be explicitly activated at the right point, with a contribution and check; every required capability must have coverage or an explicit fallback/gap. Outside the prompt, report mode, profile, selected skills, coverage and material exclusions unless the user requests prompt-only.
+
+## Light-only authoring branch
+
+Use the [Light engineering policy](../references/light-engineering.md) instead of mechanically expanding each scaffold section. Objective → context/assumptions → scoped deliverables and non-goals → four compact phases with exact chosen skills/roles → observable acceptance checks → completion report. Include the binding downstream scope/complexity and conflict directive in L4, and keep optional enhancements out of execution. The executor may choose idiomatic implementation details within the explicit contracts and design envelope. Full continues the scaffold above.

@@ -1,6 +1,6 @@
 # Domain playbooks
 
-Adapt the prompt to the actual task. The following are capability categories, not installed skill names. Use only the relevant rows and verified skills. For all software work, load [software-engineering.md](software-engineering.md) and use its independent capability matrix; greenfield and substantial software default to Comprehensive (one profile, even for small greenfield projects). Apply [selection-gates.md](selection-gates.md) to keep coverage separate from design complexity, and evaluate security by trust boundaries. The rows here are a domain summary, not substitutes for that audit.
+Adapt the prompt to the actual task. The following are capability categories, not installed skill names. Use only the relevant rows and verified skills. For all software work, load [software-engineering.md](software-engineering.md) and use its independent capability matrix; resolve [selection-modes.md](selection-modes.md) first: Full defaults to Comprehensive for greenfield and substantial software, while Light uses Balanced for ordinary greenfield and Comprehensive for substantial/high-risk work. Apply [selection-gates.md](selection-gates.md) to keep coverage separate from design complexity, and evaluate security by trust boundaries. The rows here are a domain summary, not substitutes for that audit.
 
 | Domain | Context and deliverable | Quality gates |
 | --- | --- | --- |

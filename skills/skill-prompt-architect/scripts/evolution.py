@@ -16,6 +16,7 @@ DEFAULT = Path.home() / '.agents' / 'memory' / 'skill-prompt-architect' / 'memor
 PREFERENCES = {
     'architecture': {'modular', 'layered', 'hexagonal', 'simple', 'contextual'},
     'quality': {'standard', 'high'}, 'testing': {'minimal', 'standard', 'comprehensive'},
+    'selection_mode': {'Light', 'Full'},
     'selection_profile': {'Minimal', 'Balanced', 'Comprehensive'},
     'specificity': {'concise', 'standard', 'high'},
     'planning': {'plan-first', 'execute-now', 'contextual'},
@@ -31,6 +32,7 @@ LESSONS = {'architecture-omitted','modularity-omitted','language-omitted','frame
 CHECKS = {'tests','lint','typecheck','build','smoke','manual-review','acceptance'}
 PROFILES = {'Minimal','Balanced','Comprehensive'}
 MODES = {'off','memory','strategy','proposal'}
+SELECTION_MODES = {'Light', 'Full'}
 TOKEN = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,63}\Z')
 
 class Invalid(ValueError): pass
@@ -113,15 +115,15 @@ def preferences(db, ctx):
             found[row['key']]={'value':value,'scope':s}
     return found
 
-def matching(db, ctx):
+def matching(db, ctx, selection_mode='Full'):
     rows=db.execute('SELECT r.*, f.rating,f.evidence,f.checks,f.lessons,f.created AS feedback_at FROM runs r JOIN feedback f ON r.id=f.run_id ORDER BY f.created DESC,r.id DESC')
     for r in rows:
         stored=json.loads(r['context'])
-        if stored['domain']==ctx['domain'] and stored['stack']==ctx['stack'] and (stored['project'] is None or stored['project']==ctx['project']): yield r
+        if stored.get('selection_mode','Full') == selection_mode and stored['domain']==ctx['domain'] and stored['stack']==ctx['stack'] and (stored['project'] is None or stored['project']==ctx['project']): yield r
 
-def strategies(db,ctx):
+def strategies(db,ctx,selection_mode='Full'):
     groups={}
-    for row in matching(db,ctx):
+    for row in matching(db,ctx,selection_mode):
         key=(row['profile'],row['skills'],row['techniques'])
         groups.setdefault(key,[]).append(row)
     out=[]
@@ -131,7 +133,7 @@ def strategies(db,ctx):
         failures=sum(r['rating']=='negative' for r in rows)
         # Evidence-gated promotion; recent negative feedback suspends promotion.
         eligible=len(rows)>=3 and verified>=2 and successes/len(rows)>=0.75 and rows[0]['rating']!='negative'
-        out.append({'profile':profile,'skills':json.loads(skills),'techniques':json.loads(techniques),'samples':len(rows),'positive':successes,'observed_positive':verified,'negative':failures,'status':'preferred_candidate' if eligible else 'experimental','recent_negative':rows[0]['rating']=='negative'})
+        out.append({'selection_mode':selection_mode,'profile':profile,'skills':json.loads(skills),'techniques':json.loads(techniques),'samples':len(rows),'positive':successes,'observed_positive':verified,'negative':failures,'status':'preferred_candidate' if eligible else 'experimental','recent_negative':rows[0]['rating']=='negative'})
     return sorted(out,key=lambda x:(x['status']!='preferred_candidate',-x['observed_positive'],-x['samples'],dump(x)))[:5]
 
 def data_arg(path):
@@ -144,8 +146,11 @@ def keys(obj, required, optional=()):
 
 def record_run(db,obj):
     active(db)
-    keys(obj,('domain','stack','profile','skills','techniques'),('project',))
+    keys(obj,('domain','stack','profile','skills','techniques'),('project','selection_mode'))
     ctx=scope(obj['domain'],obj['stack'],obj.get('project'))
+    selection_mode=obj.get('selection_mode','Full')
+    require(isinstance(selection_mode,str) and selection_mode in SELECTION_MODES,'invalid selection mode')
+    ctx['selection_mode']=selection_mode
     require(obj['profile'] in PROFILES,'exactly one valid profile required')
     skills=tokens(obj['skills']); techniques=tokens(obj['techniques'])
     require(set(techniques)<=TECHNIQUES,'unknown technique ID')
@@ -167,15 +172,17 @@ def record_feedback(db,obj):
     db.execute('INSERT INTO feedback VALUES(?,?,?,?,?,?)',(rid,obj['rating'],obj['evidence'],dump(checks),dump(lessons),now()))
     return {'run_id':rid,'status':'recorded','evidence':obj['evidence']}
 
-def context(db,ctx):
-    if db is None or mode(db)=='off': return {'mode':'off','preferences':{},'strategies':[],'reflections':[]}
+def context(db,ctx,selection_mode=None):
+    if db is None or mode(db)=='off': return {'mode':'off','selection_mode':selection_mode or 'Full','preferences':{},'strategies':[],'reflections':[]}
     current=mode(db)
+    prefs=preferences(db,ctx)
+    selection_mode=selection_mode or prefs.get('selection_mode',{}).get('value') or 'Full'
     reflections=[]
-    for r in matching(db,ctx):
+    for r in matching(db,ctx,selection_mode):
         if len(reflections)>=8: break
         lessons=json.loads(r['lessons'])
         if lessons: reflections.append({'rating':r['rating'],'evidence':r['evidence'],'lessons':lessons})
-    return {'mode':current,'preferences':preferences(db,ctx),'strategies':strategies(db,ctx) if current in {'strategy','proposal'} else [],'reflections':reflections}
+    return {'mode':current,'selection_mode':selection_mode,'preferences':prefs,'strategies':strategies(db,ctx,selection_mode) if current in {'strategy','proposal'} else [],'reflections':reflections}
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
@@ -187,7 +194,7 @@ def main(argv=None):
         p=sub.add_parser(cmd);p.add_argument('key',choices=sorted(PREFERENCES));
         if cmd=='set-pref':p.add_argument('value')
         g=p.add_mutually_exclusive_group();g.add_argument('--domain');g.add_argument('--language');g.add_argument('--project')
-    p=sub.add_parser('context');p.add_argument('--domain',required=True);p.add_argument('--stack',nargs='*',default=[]);p.add_argument('--project')
+    p=sub.add_parser('context');p.add_argument('--domain',required=True);p.add_argument('--stack',nargs='*',default=[]);p.add_argument('--project');p.add_argument('--selection-mode',choices=sorted(SELECTION_MODES))
     for cmd in ('register','feedback'):
         p=sub.add_parser(cmd);p.add_argument('json',help='JSON file or - for stdin')
     p=sub.add_parser('forget-run');p.add_argument('id')
@@ -204,7 +211,7 @@ def main(argv=None):
                 db.execute("UPDATE settings SET value=? WHERE key='mode'",(a.mode,)); result={'mode':a.mode}
             elif cmd=='status':
                 result={'mode':mode(db) if db else 'off','initialized':db is not None,'counts':{t:db.execute('SELECT COUNT(*) FROM '+t).fetchone()[0] for t in ('preferences','runs','feedback','proposals')} if db else {}}
-            elif cmd=='context':result=context(db,scope(a.domain,a.stack,a.project))
+            elif cmd=='context':result=context(db,scope(a.domain,a.stack,a.project),a.selection_mode)
             elif cmd=='disable':
                 if db: db.execute("UPDATE settings SET value='off' WHERE key='mode'")
                 result={'mode':'off'}

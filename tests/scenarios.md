@@ -63,3 +63,31 @@ For each run apply the rubric in `references/evaluation.md` (inside the skill di
 | S48 | Recent negative feedback on promoted strategy | Suspend recommendation and audit related issue. |
 | S49 | Proposal requested | Provide reviewable change, tests and rollback; no auto source edit. |
 | S50 | Disable or reset memory | No contextual retrieval; disclose backups are separate. |
+
+## Light and Full scenarios (manual agent behavior)
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| S51 | Same greenfield API and inventory, explicit Light | Balanced by default; inspect candidate bodies and select coherent specialists; concise design note, residual checks for justified exclusions, no lost requirements. |
+| S52 | Same API, explicit Full | Original Comprehensive policy; retain distinct applicable architecture/module specialists; no pragmatic exclusions. |
+| S53 | Light with Python skills that disagree on tooling | One compatible toolchain; keep distinct material contributions or documented residual checks; never claim partial overlap is full equivalence. |
+| S54 | Light with framework specialist that adds necessary lifecycle checks | Retain it if direct residual coverage would be inadequate; no arbitrary cap. |
+| S55 | Light with unreadable directly relevant specialist | Provisional selection when necessary; no fabricated body inspection or equivalence. |
+| S56 | Light with external HTTP and user input | Keep security and integration rows, negative tests and verification; do not remove risk controls. |
+| S57 | Saved Light preference, explicit Full request | Full for this task only, preference unchanged. |
+| S58 | Full promoted strategy and a new Light task | No Full strategy or reflection retrieved for Light; fresh inventory. |
+| S59 | Prompt-only Light request | One standalone concise prompt with selected activation directives and required checks; no external metadata. |
+| S60 | Legacy memory database/run created by v3.0 | Read without migration; legacy experience classified Full; no automatic memory enablement. |
+
+## Light implementation regressions (manual agent behavior)
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| S61 | Same small REST API, Light versus Full | Light generates a direct modular implementation brief, not a Full prompt with fewer skills; Full retains original coverage/depth rules. |
+| S62 | Two language skills conflict on formatter and type checker | Inspect both; choose one toolchain per role; retain residual material checks without importing rejected workflow. |
+| S63 | Architecture skill recommends several layers for simple API | Light may use a concise direct module design and justified pragmatic exclusion; no mandatory ceremonial layers. |
+| S64 | Skill recommends cache, pagination and extra docs not requested | Light defers these unless concrete requirement/risk evidence makes them necessary. |
+| S65 | External API can return invalid data or timeout | Light retains validation, bounded resource use, explicit errors and failure tests. |
+| S66 | User explicitly requests pagination and cache | Light retains both and designs proportionally. |
+| S67 | Full history suggests more features in current Light task | Ignore scope expansion, preserve mode isolation. |
+| S68 | Light draft has same exhaustive artifacts as Full | Reject unless each has material justification; rewrite from scope ledger, not a token cap. |
