@@ -239,3 +239,15 @@ For each run apply the rubric in `references/evaluation.md` (inside the skill di
 | S192 | Explicit manual invocation or nested compiler | Conservative bypass; no duplicate activation. |
 | S193 | Authorized strict compiler command | Bound subprocess receipt; host must finish using current metadata. |
 | S194 | Local fixture passes | Do not claim live host or model verification. |
+| S195 | Desktop without executable on PATH, no hook installed | Generic status reports uninstalled; enable/doctor give install-first guidance; no CLI invocation. |
+| S196 | Explicit desktop major installed with no CLI on PATH | Generic alias resolves owned registration for status, enable, disable, doctor and uninstall. |
+| S197 | Multiple owned major registrations or unknown fresh install | Refuse ambiguous alias; never guess a major or install a CLI automatically. |
+
+| S198 | One-step PowerShell install from any directory | Install global skill, resolve actual global path, enable selected hook, run local doctor; stop on native command failure. |
+| S199 | One-step setup with an existing conflicting OpenCode major | Preserve existing registration; report conflict without silently removing or switching it. |
+| S200 | Local ZIP setup with disabled switch | Install from extracted release, register disabled hook, verify local fixture; never change trust or execution policy. |
+| S201 | Execute the remote PowerShell installer | Download the trusted script only; use the repository as the Skills CLI source without manual cloning or extraction. |
+| S202 | Interactive agent selection | Preserve the native Skills CLI agent menu and global scope; never pass its noninteractive or agent flags. |
+| S203 | Select multiple hook integrations | Register and verify only explicitly selected hosts; refuse multiple OpenCode choices before hook mutation. |
+| S204 | Skip optional hooks or register disabled | Leave all existing hooks unchanged on skip; no Python needed for skill-only setup; verify disabled hooks when requested. |
+| S205 | Failed, cancelled or stale skill installation | Stop on native error or stale installed version; allow user to exit before modifying hooks after cancellation. |

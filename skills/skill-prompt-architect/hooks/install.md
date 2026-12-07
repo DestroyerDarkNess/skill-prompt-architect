@@ -1,4 +1,4 @@
-# Optional host hook installer — v5.5.1
+# Optional host hook installer — v5.5.4
 
 Install the skill through the host's normal Agent Skills installation mechanism first. The installer below registers an optional adapter only; it does not install the skill or a model. Python 3.9+ is required. Host versions must implement the documented hook event; installation by itself is not evidence of runtime support.
 
@@ -15,20 +15,29 @@ Install the skill through the host's normal Agent Skills installation mechanism 
 
 The installed adapters intentionally use **same-turn activation**: the current agent reads the actual skill, prepares an internal master prompt and continues the original authorized task without user copy/paste. They do not generate a master prompt in Python, call a second LLM, or claim that the first LLM request contains a separately compiled master prompt. They rely on the agent honoring the activation instruction and accessing the skill. The instruction is static except for trusted enum configuration; user text and compiled text are never inserted at developer/system privilege. The strict protocol remains a separate path for hosts that can provide an actual compiler and correct user-level delivery.
 
-### Install on Windows, macOS or Linux
+### One-step installation on Windows
+
+From any interactive PowerShell terminal, use the single remote command after this release is published to `main`:
+
+```powershell
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/DestroyerDarkNess/skill-prompt-architect/main/install.ps1')))
+```
+
+Review the script in the repository before executing remote code. The script calls `npx skills@latest add` with global scope and the native interactive agent menu intact. Then a separate hook menu lets you choose one or several hosts, enable or register them disabled, or skip hook setup without changing existing hooks. If the native installation was cancelled, select `0`. Only select hooks for hosts where the skill was installed. No manual cloning or directory changes are required. Python 3.9+ is checked only for hook installation.
+
+For a trusted extracted release, run `.\install.ps1` from the repository root. Optional `-Harness codex,opencode-v1` bypasses the hook selection menu, but not the native Skills CLI menu. Accepted identifiers: `codex`, `claude-code`, `gemini-cli`, `opencode`, `opencode-v1`, `opencode-v2`. The script uses its local repository when available, otherwise the remote GitHub repository; `-Source` overrides it. `-Disabled` registers hooks without enabling them, and `-SkillRoot` overrides the installed path. The installer checks the installed skill version, preserves conflicting OpenCode registrations, and reports local verification separately from live execution. It does not change trust or execution policy. Existing registrations retain their runtime; to refresh an adapter, use the explicit uninstall/reinstall procedure below.
+
+### Manual installation on Windows, macOS or Linux
 
 Extract the release to a trusted directory. From the repository root:
 
 ```powershell
 npx skills@latest add . --skill skill-prompt-architect -g -y
-cd skills/skill-prompt-architect
+cd "$HOME\.agents\skills\skill-prompt-architect"
 python scripts/install_hook.py install --host codex --enable
-python scripts/install_hook.py install --host claude-code --enable
-python scripts/install_hook.py install --host gemini-cli --enable
-python scripts/install_hook.py install --host opencode --enable
 ```
 
-Run only the commands for your actual hosts. `opencode` detects the major from `opencode --version`; if the executable is unavailable or its major cannot be verified, explicitly choose `opencode-v1` or `opencode-v2` after checking your installation. Do not install both OpenCode adapters. Install without `--enable` to leave the hook off. These commands do not require additional API keys. On Unix, use `python3` if `python` is unavailable.
+The Windows `cd` above targets the default global skill location; use the actual path printed by the skill installer if different. Alternatively, from the extracted repository root use `cd skills/skill-prompt-architect`. On Unix use `cd "$HOME/.agents/skills/skill-prompt-architect"` for the default global path. The command above is a Codex example; replace `codex` with the identifier of your actual host. Codex Desktop uses `--host codex`, not OpenCode. For the first automatic OpenCode installation, `opencode` detects the major from `opencode --version`; if the executable is unavailable or its major cannot be verified, explicitly choose `opencode-v1` or `opencode-v2` after checking your installation. Desktop users do not need to install the CLI solely for this. `status --host opencode` is read-only and reports an uninstalled state without invoking the CLI. Once installed, the alias resolves the owned registration for all management operations without invoking the CLI. `doctor`, `enable`, `disable` and `configure` require installation first; uninstall before installation is a no-op. Do not install both OpenCode adapters. Install without `--enable` to leave the hook off. These commands do not require additional API keys. On Unix, use `python3` if `python` is unavailable.
 
 Close running hosts before registration/uninstallation; do not concurrently edit their config files. Restart the host, use its normal hook trust/approval workflow, and ensure the installed skill is actually discoverable. This installer never changes trust settings, host feature flags, sandbox or permission settings, or skips approval. Codex may require hook review/trust; Gemini CLI must have hooks enabled; inspect the respective client's configuration UI/documentation. No automatic system-wide modifications or automatic downloads are made.
 

@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-[![Version](https://img.shields.io/badge/version-5.5.1-18181b?style=flat)](#project-lifecycle)
+[![Version](https://img.shields.io/badge/version-5.5.4-18181b?style=flat)](#project-lifecycle)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-0969da?style=flat)](https://agentskills.io/specification)
 [![Stars](https://img.shields.io/github/stars/DestroyerDarkNess/skill-prompt-architect?style=flat&logo=github)](https://github.com/DestroyerDarkNess/skill-prompt-architect/stargazers)
 [![Issues](https://img.shields.io/github/issues/DestroyerDarkNess/skill-prompt-architect?style=flat)](https://github.com/DestroyerDarkNess/skill-prompt-architect/issues)
@@ -33,19 +33,44 @@ Use the architect manually, or install an optional hook once and write ordinary 
   </picture>
 </p>
 
-### Install an automatic hook
+### Install skill + hook in one step (Windows PowerShell)
 
-After installing the skill from this release, open the extracted repository and run **only the command for your actual host**:
+**No clone, no manual download, no directory changes.** Close the agents you want to configure, then paste this single command into an interactive PowerShell terminal:
 
 ```powershell
-cd skills/skill-prompt-architect
-python scripts/install_hook.py install --host codex --enable
-python scripts/install_hook.py install --host claude-code --enable
-python scripts/install_hook.py install --host gemini-cli --enable
-python scripts/install_hook.py install --host opencode --enable
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/DestroyerDarkNess/skill-prompt-architect/main/install.ps1')))
 ```
 
-OpenCode major detection selects the V1 or V2 integration; use `opencode-v1` or `opencode-v2` explicitly if detection is unavailable. Restart the host and approve the registered hook through its native trust flow. `--enable` is optional; omit it to register a disabled hook.
+The command downloads and executes the public [installer](install.ps1). Review the source first and run it only if you trust the repository. It requires Node.js/npm (`npx`) and internet access; Python 3.9+ is required only if you choose hooks. Publish this release to `main` before using the remote command.
+
+**Two menus, one command:**
+
+1. The native `npx skills@latest` installer lets you select the agents that receive the skill, using global scope. It retains its normal confirmation prompts; no automatic agent selection is forced.
+2. The installer then offers an independent hook menu. Select one or several supported hosts, choose whether to enable their hooks, or select `0` to finish without changing hooks. Choose only hosts where you completed the skill installation.
+
+```text
+[2/2] Optional automatic prompt hooks
+  1. OpenCode 1.x (CLI / Desktop)
+  2. OpenCode 2.x (CLI / Desktop)
+  3. Codex (CLI / Desktop)
+  4. Claude Code
+  5. Gemini CLI
+  6. OpenCode (auto-detect CLI or reuse existing registration)
+  0. Skip hooks / finish (existing hooks unchanged)
+Choose one or several numbers, separated by commas: 1,3
+Enable selected hooks? [Y/n] (0 to cancel): Y
+```
+
+The example selects the OpenCode 1.x and Codex hooks. Other Agent Skills-compatible hosts can use the skill manually even if they do not yet have an adapter. **Never install both OpenCode majors**; choose the actual major in Desktop without requiring the CLI. The installer refuses conflicting registrations instead of removing them. Existing owned registrations are reused; this is not a forced runtime refresh. If the native installation was cancelled, select `0` to avoid hook changes.
+
+<details>
+<summary><strong>Local ZIP, explicit hook selection and custom paths</strong></summary>
+
+If you already downloaded the release, run `.\install.ps1` from its extracted root, or specify a host directly using `.\install.ps1 -Harness codex`. `-Harness opencode-v1,codex` selects multiple hooks, while `-Disabled` registers them disabled. The native Skills CLI menu is retained. `-Source` overrides the source; `-SkillRoot` overrides the installed global directory (`~/.agents/skills/skill-prompt-architect` by default). No execution-policy change or administrator permissions are requested.
+
+</details>
+
+Restart the selected hosts and approve hooks if required. The local self-test is **not** live host verification.
 
 | Host | Installed activation | Strict separate compiler |
 | --- | --- | --- |
@@ -58,13 +83,18 @@ OpenCode major detection selects the V1 or V2 integration; use `opencode-v1` or 
 
 The packaged host adapters use **same-turn activation**, not a separate pre-LLM master prompt: they inject a static trusted instruction to load the actual architect, apply it internally and continue the original authorized task. The original text is not elevated to developer/system privilege. No additional model or API key is configured. OpenCode skips unsafe multipart/attachment transformations. Model compliance and native loading must be verified in the actual client.
 
+### Manage a registered hook (no directory changes)
+
+Use the identifier selected above. For an existing OpenCode registration, the `opencode` alias works without its CLI on PATH.
+
 ```powershell
-python scripts/install_hook.py status --host codex
-python scripts/install_hook.py doctor --host codex
-python scripts/install_hook.py disable --host codex
-python scripts/install_hook.py enable --host codex
-python scripts/install_hook.py configure --host codex --engineering-mode Auto --lifecycle Hybrid --scope tasks
-python scripts/install_hook.py uninstall --host codex
+$p = Join-Path $HOME '.agents\skills\skill-prompt-architect\scripts\install_hook.py'
+python $p status --host codex
+python $p doctor --host codex
+python $p disable --host codex
+python $p enable --host codex
+python $p configure --host codex --engineering-mode Auto --lifecycle Hybrid --scope tasks
+python $p uninstall --host codex
 ```
 
 Each host has independent settings. Registration preserves unrelated JSON entries and backs up existing files; uninstall removes only the owned registration. `doctor` tests the local hook fixture, not actual host trust or model behavior. See the complete [installation and compatibility guide](skills/skill-prompt-architect/hooks/install.md) for Windows, custom locations, restart/trust requirements, limitations and the strict compiler bridge.
@@ -99,7 +129,7 @@ See the [strict workflow](skills/skill-prompt-architect/hooks/workflow.md) for c
 
 ## Project Lifecycle
 
-**v5.5.1** — Optional Host Hook Installer, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
+**v5.5.4** — Optional Host Hook Installer, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
 
 <p align="center">
   <picture>
@@ -164,7 +194,9 @@ By default, [Auto routing](#smart-routing) chooses one engineering engine based 
 
 ## Getting Started
 
-Install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
+**Want automatic activation?** Use the [one-command skill + hook installation](#install-skill--hook-in-one-step-windows-powershell) above. No need to install the skill separately.
+
+For manual invocation only, install directly from GitHub using the [Vercel Skills CLI](https://github.com/vercel-labs/skills).
 
 ```bash
 npx skills@latest add DestroyerDarkNess/skill-prompt-architect
@@ -217,7 +249,7 @@ npx skills@latest check
 # Update installed skills
 npx skills@latest update
 
-# Uninstall globally
+# Uninstall globally (disable/uninstall any registered hook first)
 npx skills@latest remove skill-prompt-architect -g
 
 # Inspect this repository's skills without installing

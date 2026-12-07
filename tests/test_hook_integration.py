@@ -233,6 +233,62 @@ class InstallerTests(unittest.TestCase):
             with self.assertRaises(ValueError): ih.detect_opencode()
 
 
+    def test_opencode_status_uninstalled_without_cli(self):
+        with patch.object(ih.shutil, 'which', side_effect=AssertionError('must not probe CLI')):
+            self.assertIsNone(ih.resolve_host('opencode', 'status', self.home, {}))
+            self.assertIsNone(ih.resolve_host('opencode', 'uninstall', self.home, {}))
+            self.assertFalse(ih.uninstalled_opencode()['installed'])
+            self.assertFalse(ih.uninstalled_opencode()['enabled'])
+            for action in ('doctor', 'enable', 'disable', 'configure'):
+                with self.assertRaisesRegex(ValueError, 'Install the hook first'):
+                    ih.resolve_host('opencode', action, self.home, {})
+
+    def test_registered_opencode_alias_without_cli(self):
+        for major in ('opencode-v1', 'opencode-v2'):
+            a = self.inst(major)
+            a.install(enable=True)
+            with patch.object(ih.shutil, 'which', side_effect=AssertionError('must not probe CLI')):
+                for action in ('status', 'doctor', 'enable', 'disable', 'configure', 'uninstall', 'install'):
+                    self.assertEqual(ih.resolve_host('opencode', action, self.home, {}), major)
+                self.assertTrue(a.status()['enabled'])
+            a.uninstall()
+
+    def test_ambiguous_registration_refuses_alias(self):
+        a = self.inst('opencode-v1'); a.install()
+        b = self.inst('opencode-v2'); b.root.mkdir(parents=True)
+        b.registry.write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'Multiple OpenCode registrations'):
+            ih.resolve_host('opencode', 'status', self.home, {})
+
+    def test_fresh_install_auto_requires_verified_major(self):
+        with patch.object(ih.shutil, 'which', return_value=None):
+            with self.assertRaisesRegex(ValueError, 'check its version'):
+                ih.resolve_host('opencode', 'install', self.home, {})
+            self.assertEqual(ih.resolve_host('opencode-v1', 'install', self.home, {}), 'opencode-v1')
+            self.assertEqual(ih.resolve_host('codex', 'install', self.home, {}), 'codex')
+        with patch.object(ih, 'detect_opencode', return_value='opencode-v2'):
+            self.assertEqual(ih.resolve_host('opencode', 'install', self.home, {}), 'opencode-v2')
+
+    def test_cli_desktop_without_path(self):
+        env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), PATH='', XDG_CONFIG_HOME=str(self.home / '.config'))
+        cmd = [sys.executable, str(SKILL / 'scripts/install_hook.py')]
+        def run(action, host='opencode', *extra, check=True):
+            p = subprocess.run(cmd + [action, '--host', host] + list(extra), env=env, capture_output=True, check=check, timeout=10)
+            return json.loads(p.stdout) if check else p
+        self.assertFalse(run('status')['installed'])
+        self.assertFalse(run('uninstall')['installed'])
+        rejected = run('enable', check=False)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn(b'Install the hook first', rejected.stderr)
+        self.assertTrue(run('install', 'opencode-v1', '--enable')['enabled'])
+        self.assertTrue(run('status')['enabled'])
+        self.assertTrue(run('doctor')['local_fixture_passed'])
+        self.assertFalse(run('disable')['enabled'])
+        self.assertTrue(run('enable')['enabled'])
+        self.assertFalse(run('uninstall')['installed'])
+        self.assertFalse(run('status')['installed'])
+
+
 class BridgeTests(unittest.TestCase):
     def cfg(self):
         return {'argv': [sys.executable], 'timeout_seconds': 2}

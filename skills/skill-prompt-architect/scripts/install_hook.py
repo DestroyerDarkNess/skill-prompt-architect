@@ -104,7 +104,7 @@ def get_groups(obj, event, create=False):
 def detect_opencode():
     exe = shutil.which('opencode')
     if not exe:
-        raise ValueError('OpenCode CLI not found; specify opencode-v1 or opencode-v2 explicitly')
+        raise ValueError('OpenCode CLI not found on PATH. For Desktop, check its version and run install --host opencode-v1 --enable or install --host opencode-v2 --enable. No CLI installation is required for an explicit major.')
     # Windows shell shims are not executed through a shell; explicit major works.
     try:
         p = subprocess.run([exe, '--version'], capture_output=True, text=True, timeout=5, check=True)
@@ -274,6 +274,36 @@ class Installation:
         return status
 
 
+OPENCODE_HOSTS = ('opencode-v1', 'opencode-v2')
+
+
+def registered_opencode(home=None, env=None):
+    """Resolve an owned registration, not a guessed desktop or CLI version."""
+    matches = [h for h in OPENCODE_HOSTS if Installation(h, home, env).registry.is_file()]
+    if len(matches) > 1:
+        raise ValueError('Multiple OpenCode registrations found; use an explicit host major to inspect and reconcile them')
+    return matches[0] if matches else None
+
+
+def uninstalled_opencode():
+    return {'host': 'opencode', 'resolved_host': None, 'installed': False,
+            'registered': False, 'enabled': False, 'live_host_verified': False,
+            'next_step': 'Install the matching adapter: install --host opencode-v1 --enable or install --host opencode-v2 --enable. Check the actual host version first. For Codex Desktop, use --host codex instead.'}
+
+
+def resolve_host(host, action, home=None, env=None):
+    if host != 'opencode':
+        return host
+    owned = registered_opencode(home, env)
+    if owned:
+        return owned
+    if action == 'install':
+        return detect_opencode()
+    if action in ('status', 'uninstall'):
+        return None
+    raise ValueError('No OpenCode hook registered. Install the hook first with the verified host major (opencode-v1 or opencode-v2). If you use Codex Desktop, select --host codex.')
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('action', choices=('install', 'uninstall', 'enable', 'disable', 'status', 'configure', 'doctor'))
@@ -285,12 +315,15 @@ def main(argv=None):
     p.add_argument('--lifecycle', choices=('Hybrid', 'Greenfield', 'Brownfield'))
     args = p.parse_args(argv)
     try:
-        host = detect_opencode() if args.host == 'opencode' else args.host
-        inst = Installation(host)
         if args.action != 'install' and (args.target or args.enable):
             p.error('--target and --enable apply only to install')
         if args.action != 'configure' and any(getattr(args, k) is not None for k in ('scope', 'engineering_mode', 'lifecycle')):
             p.error('scope, mode and lifecycle apply only to configure')
+        host = resolve_host(args.host, args.action)
+        if host is None:
+            print(json.dumps(uninstalled_opencode(), indent=2, ensure_ascii=True))
+            return 0
+        inst = Installation(host)
         if args.action == 'install':
             result = inst.install(args.target, args.enable)
         elif args.action == 'configure':
