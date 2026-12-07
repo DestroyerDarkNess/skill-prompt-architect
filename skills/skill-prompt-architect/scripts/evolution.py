@@ -140,9 +140,22 @@ def strategies(db,ctx,selection_mode='Full'):
     return sorted(out,key=lambda x:(x['status']!='preferred_candidate',-x['observed_positive'],-x['samples'],dump(x)))[:5]
 
 def data_arg(path):
-    text=sys.stdin.read(65537) if path=='-' else Path(path).read_text(encoding='utf-8')
+    if path=='-':
+        text=sys.stdin.read(65537)
+    else:
+        with Path(path).open(encoding='utf-8') as stream:
+            text=stream.read(65537)
     require(len(text)<=65536,'input too large')
-    obj=json.loads(text); require(isinstance(obj,dict),'expected JSON object'); return obj
+    def unique(pairs):
+        result={}
+        for key,value in pairs:
+            require(key not in result,'duplicate JSON key')
+            result[key]=value
+        return result
+    def invalid_constant(value):
+        raise Invalid('non-finite JSON constant')
+    obj=json.loads(text,object_pairs_hook=unique,parse_constant=invalid_constant)
+    require(isinstance(obj,dict),'expected JSON object'); return obj
 
 def keys(obj, required, optional=()):
     require(set(required)<=set(obj) and not set(obj)-set(required)-set(optional),'missing or unexpected fields')

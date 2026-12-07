@@ -2,7 +2,7 @@
 import json
 import importlib.util
 import io
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import closing, redirect_stdout, redirect_stderr
 from unittest.mock import patch
 from pathlib import Path
 import subprocess
@@ -112,7 +112,7 @@ class EvolutionTests(unittest.TestCase):
     def test_30_legacy_run_context(self):
         self.enable(); rid=self.run_record(); self.feedback(rid)
         import sqlite3
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             ctx=json.loads(db.execute('SELECT context FROM runs WHERE id=?',(rid,)).fetchone()[0]); ctx.pop('selection_mode'); db.execute('UPDATE runs SET context=? WHERE id=?',(json.dumps(ctx),rid))
         self.assertEqual(self.context()['strategies'][0]['samples'],1); self.assertEqual(self.context('--selection-mode','Light')['strategies'],[])
     def test_31_invalid_selection_mode(self):
@@ -130,7 +130,7 @@ class EvolutionTests(unittest.TestCase):
         self.enable()
         rid=self.run_record(selection_mode='Light'); self.feedback(rid,lessons=['overengineering'])
         import sqlite3
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             ctx=json.loads(db.execute('SELECT context FROM runs WHERE id=?',(rid,)).fetchone()[0]); ctx.pop('workflow'); db.execute('UPDATE runs SET context=? WHERE id=?',(json.dumps(ctx),rid))
         self.assertEqual(self.context('--selection-mode','Light')['strategies'],[])
         self.assertEqual(self.context('--selection-mode','Light')['reflections'],[])

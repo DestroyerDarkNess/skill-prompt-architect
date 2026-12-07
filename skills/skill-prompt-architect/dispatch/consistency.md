@@ -1,0 +1,3 @@
+## Optional semantic audit and technical knowledge (independent operations)
+
+For explicit semantic audit requests, read [consistency/workflow.md](../consistency/workflow.md) and use `scripts/consistency.py` for the declared ledger. Audit-only requests do not generate or execute a new prompt. If asked to audit a new generation, use the selected original workflow first, then the optional review; correct only supported defects and rerun that workflow's own audit. Do not invoke the semantic auditor for ordinary generation unless explicitly requested. It cannot independently interpret prose or verify external facts; distinguish semantic assessments from mechanical findings.

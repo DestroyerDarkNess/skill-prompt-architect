@@ -1,0 +1,3 @@
+## Optional experimental optimization and Auto routing
+
+For explicit Auto mode only, read [routing/workflow.md](../routing/workflow.md) and use `scripts/routing.py` before dispatch. Auto resolves exactly one existing engine, never merges them. Explicit Light/Full requests take priority. Retrieve only confirmed scoped mode preferences before routing, then retrieve strategies for the actual resolved mode. Optional matched benchmark evidence must apply to the exact case. Without an Auto request, retain the previous mode selection and default. Do not store Auto as a selection mode or change saved preferences. Report the reason outside the master prompt unless prompt-only was requested.

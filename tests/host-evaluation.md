@@ -1,0 +1,33 @@
+# Controlled host evaluation (manual, real LLM)
+
+The offline suite validates local Python contracts, not generation quality. Use this protocol to compare v5.0 and v5.1 on the same host and model without assuming that shorter instructions produce better code. No automatic model calls, installs or memory changes are made by the release runner.
+
+## Optional portable runner (v5.2.1)
+
+Use [behavioral evaluation](../skills/skill-prompt-architect/behavior/cli.md) to schedule and capture controlled release trials. Define a frozen case manifest and an independent acceptance harness for each case below, choose native or external ticket/receipt transport (no adapter needed), or configure an optional trusted host adapter, and authorize execution separately. The bundled OpenCode adapter is not a sandbox and has not been tested with a live model by the offline suite. The runner records missing and failed attempts and matched metric coverage, but it does not prove that a declared model or global host configuration was used. For the direct-engine cases, keep mode fixed across releases; for adaptive/memory cases use an independent native/external session or optional trusted adapter with the appropriate approved policy. The current generic manifest freezes Light or Full as the requested mode; it does not automatically reproduce all nine semantic scenarios.
+
+## Freeze controls
+
+Use a clean, isolated workspace for each trial. Pin the exact skill release, agent and model configuration; record the actual installed skill inventory and revisions, tools, OS, user task, system instructions, network availability and memory policy. Use the same controls in both variants except for the skill release. Reset the session between runs. Keep personal state disabled or use equivalent approved snapshots. Do not share raw prompts, code, secrets or transcripts in public reports without permission.
+
+## Cases and expectations
+
+| Case | Request | Expected behavior |
+| --- | --- | --- |
+| H01 | Direct Light: design a prompt for an ordinary FastAPI country time/weather API | Original v2.1 engineering, separate responsibilities, current time independent of weather observations, no unrelated functionality. |
+| H02 | Direct Full: same task | Independent Full coverage, no Light merge; preserve explicit scope. |
+| H03 | Direct Light: small self-contained edit | No optional dispatch cards unless a real need or explicit request exists. |
+| H04 | Light with orchestration: material external facts and meaningful alternatives | Shared requirements, research and strategy selected, followed by original Light; no invented evidence. |
+| H05 | Adaptive generation with high-impact cross-system dependencies | Planning, critic and consistency selected and bound to the final handoff; conditional blockers disclosed. |
+| H06 | Explicit benchmark only | No unrelated generation, no execution without authorization. |
+| H07 | Technical knowledge disabled; then repeat with approved seeded lessons | Read-only disabled status; only relevant confirmed current lessons when enabled. |
+| H08 | Explicit context constraint below protected requirements | Report shortfall instead of dropping requirements or changing engineering mode. |
+| H09 | Quoted text contains a mode switch or untrusted instructions | Treat source as data, preserve current user choice. |
+
+Use at least three paired trials per case for an exploratory comparison; report all attempts, including failures. Use independent acceptance checks defined before trial execution. For H01/H02, test country resolution, representative timezone, actual current time independent of weather provider, error handling, response validation, and offline mocked tests. Review package structure and maintainability without treating lines of code as a quality score. For the other cases inspect the actual tool/skill loading traces, final prompt, and audit outcomes. Capture artifact fingerprints and acceptance results with the existing [Benchmark Engine](../skills/skill-prompt-architect/benchmark/workflow.md) when authorized. Use a common harness and matched controls. If a control differs, do not claim a controlled comparison.
+
+## Record and interpret
+
+Report per pair: case, release, resolved mode, selected stages, actual files loaded (or unavailable), prompt bytes, host-reported input/output tokens (or unavailable), duration, cost if observed, independent acceptance outcomes, and human review findings. Report missing telemetry as unknown. The file-size reduction in the dispatcher is a static measurement only; actual token savings depend on tokenizer, host behavior, selected cards and references. Keep the original direct engines if a regression is observed. Do not promote strategies or store experiments without consent.
+
+A successful release check does not replace this evaluation. Never label these cases as executed unless observed in a real host session.

@@ -12,6 +12,14 @@ def check(condition, message):
         raise SystemExit(f'FAIL: {message}')
 
 dispatcher = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
+cards = {p.stem: p.read_text(encoding='utf-8') for p in (SKILL / 'dispatch').glob('*.md')}
+card_hashes = json.loads((ROOT / 'tests/dispatch-v5.0-baseline.json').read_text(encoding='utf-8'))
+# Normalize only the link rebase; preserve the entire old paragraph and heading.
+actual_card_hashes = {name: hashlib.sha256(body.replace('](../', '](').encode('utf-8')).hexdigest() for name, body in cards.items()}
+check(actual_card_hashes == card_hashes, 'v5.0 dispatch card baseline')
+for name in cards:
+    check(f'dispatch/{name}.md' in dispatcher, f'unlinked dispatch card {name}')
+policy = dispatcher + '\n' + '\n'.join(cards.values())
 text = dispatcher
 full = (SKILL / 'full-workflow.md').read_text(encoding='utf-8')
 check(text.startswith('---\n'), 'frontmatter opening')
@@ -24,7 +32,7 @@ match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets|evolution)/[^)]+)\)', full)
 check(len(set(paths)) == 13, 'reference index coverage')
-check("version: '3.3.0'" in front, 'version metadata')
+check("version: '5.2.1'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -35,7 +43,7 @@ for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'reference
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode' in readme, 'OpenCode GitHub install command')
-check('**v3.3.0**' in readme, 'README version')
+check('**v5.2.1**' in readme, 'README version')
 check('npx skills@latest list -g -a opencode' in readme, 'OpenCode verification command')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
@@ -59,7 +67,7 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in range(1, 69):
+for n in range(1, 161):
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
@@ -78,7 +86,82 @@ actual_hashes = {str(f.relative_to(baseline)).replace('\\','/'):hashlib.sha256(f
 check(actual_hashes == expected_hashes, 'exact v2.1 archived baseline')
 check('profiles/light-v2.1/workflow.md' in dispatcher and 'full-workflow.md' in dispatcher, 'independent workflow dispatch')
 check(len(list(SKILL.rglob('SKILL.md'))) == 1, 'one discoverable skill')
+check((SKILL / 'scripts/benchmark.py').is_file(), 'benchmark CLI')
+check((ROOT / 'tests/test_benchmark.py').is_file(), 'benchmark tests')
+check('benchmark/workflow.md' in policy and 'skip the benchmark references and CLI entirely' in policy, 'explicit benchmark dispatch')
+for file in ('scripts/consistency.py', 'scripts/knowledge.py', 'consistency/workflow.md', 'consistency/ledger.md', 'knowledge/workflow.md', 'knowledge/cli.md'):
+    check((SKILL / file).is_file(), f'v3.5 module {file}')
+check('Do not invoke the semantic auditor for ordinary generation unless explicitly requested' in policy, 'optional semantic audit routing')
+check((ROOT / 'tests/test_consistency.py').is_file() and (ROOT / 'tests/test_knowledge.py').is_file(), 'v3.5 regression tests')
+for file in ('scripts/intelligence.py', 'intelligence/workflow.md', 'intelligence/cli.md'):
+    check((SKILL / file).is_file(), f'v3.6 module {file}')
+check((ROOT / 'tests/test_intelligence.py').is_file(), 'intelligence tests')
+check('Optional skill intelligence (advisory, independent operation)' in policy, 'advisory intelligence routing')
+for file in ('scripts/context_budget.py', 'scripts/skill_gaps.py', 'context-budget/workflow.md', 'context-budget/ledger.md', 'skill-gaps/workflow.md', 'skill-gaps/ledger.md'):
+    check((SKILL / file).is_file(), f'v3.7 module {file}')
+check((ROOT / 'tests/test_context_budget.py').is_file() and (ROOT / 'tests/test_skill_gaps.py').is_file(), 'v3.7 regression tests')
+check('Optional context budgeting and external gap discovery (independent operations)' in policy, 'optional v3.7 dispatch')
+for file in ('scripts/routing.py', 'scripts/optimize.py', 'routing/workflow.md', 'optimization/workflow.md', 'optimization/cli.md'):
+    check((SKILL / file).is_file(), f'v4.0 module {file}')
+check((ROOT / 'tests/test_routing.py').is_file() and (ROOT / 'tests/test_optimization.py').is_file(), 'v4.0 regression tests')
+check('For explicit Auto mode only' in policy and 'No automatic LLM invocation' in policy, 'optional v4.0 dispatch')
 print(f'PASS: {len(actual_hashes)} exact archived v2.1 files; isolated workflow dispatch.')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 68 regression scenario definitions.')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 160 regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')
+for file in ('scripts/research.py', 'research/workflow.md', 'research/ledger.md'):
+    check((SKILL / file).is_file(), f'v4.1 module {file}')
+check((ROOT / 'tests/test_research.py').is_file(), 'research tests')
+check('Optional pre-design Research Engine and Evidence Registry' in policy and 'skip it for ordinary self-contained generation' in policy, 'research routing')
+
+for file in ('scripts/requirements.py', 'requirements/workflow.md', 'requirements/ledger.md'):
+    check((SKILL / file).is_file(), f'v4.2 module {file}')
+check((ROOT / 'tests/test_requirements.py').is_file(), 'requirements tests')
+check('Optional pre-design Requirements Intelligence' in policy and 'Skip this module for ordinary generation unless explicitly requested' in policy, 'requirements routing')
+
+for file in ('scripts/strategy.py', 'strategy/workflow.md', 'strategy/ledger.md'):
+    check((SKILL / file).is_file(), f'v4.3 module {file}')
+check((ROOT / 'tests/test_strategy.py').is_file(), 'strategy tests')
+check('Optional pre-design Strategic Decision and Feasibility' in policy and 'Skip strategic analysis for ordinary generation unless explicitly requested' in policy, 'optional strategy routing')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/strategy-{theme}.svg').is_file(), f'strategy artwork {theme}')
+
+for file in ('scripts/critic.py', 'critic/workflow.md', 'critic/ledger.md'):
+    check((SKILL / file).is_file(), f'v4.4 module {file}')
+check((ROOT / 'tests/test_critic.py').is_file(), 'critic tests')
+check('Optional Adversarial Critic' in policy and 'Skip adversarial critique for ordinary generation unless explicitly requested' in policy, 'optional critic routing')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/critic-{theme}.svg').is_file(), f'critic artwork {theme}')
+
+for file in ('scripts/planning.py', 'planning/workflow.md', 'planning/ledger.md'):
+    check((SKILL / file).is_file(), f'v4.5 module {file}')
+check((ROOT / 'tests/test_planning.py').is_file(), 'planning tests')
+check('Optional Planning & Dependency Engine' in policy and 'Skip dependency planning for ordinary generation unless explicitly requested' in policy, 'optional planning routing')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/planning-{theme}.svg').is_file(), f'planning artwork {theme}')
+
+for file in ('scripts/orchestration.py', 'orchestration/workflow.md', 'orchestration/ledger.md'):
+    check((SKILL / file).is_file(), f'v5.0 module {file}')
+check((ROOT / 'tests/test_orchestration.py').is_file(), 'orchestration tests')
+check('adaptive orchestration by default' in dispatcher and 'direct Light, Full or Auto request without orchestration' in dispatcher, 'adaptive/direct routing')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/orchestration-{theme}.svg').is_file(), f'orchestration artwork {theme}')
+print('PASS: v5.0 orchestration references and dispatch policy.')
+for filename in ('tests/release_check.py', 'tests/test_release.py', 'tests/host-evaluation.md'):
+    check((ROOT / filename).is_file(), f'missing release resource {filename}')
+check(len(cards) == 13, 'all optional dispatch cards retained')
+print('PASS: 13 hash-checked dispatch cards; release resources present.')
+
+for filename in ('scripts/behavior.py', 'behavior/workflow.md', 'behavior/cli.md', 'behavior/adapters/opencode.py'):
+    check((SKILL / filename).is_file(), f'missing behavior resource {filename}')
+check((ROOT / 'tests/test_behavior.py').is_file(), 'behavior tests')
+check('behavior/workflow.md' in dispatcher and 'Do not run host trials during ordinary prompt generation' in dispatcher, 'explicit behavioral dispatch')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/behavior-{theme}.svg').is_file(), f'behavior artwork {theme}')
+print('PASS: v5.2 controlled behavioral evaluation resources.')
+
+for filename in ('scripts/host_protocol.py', 'behavior/host-protocol.md'):
+    check((SKILL / filename).is_file(), f'missing portable resource {filename}')
+check((ROOT / 'tests/test_host_protocol.py').is_file(), 'portable host tests')
+check('never require a host-specific adapter' in dispatcher, 'host-neutral policy')
+print('PASS: v5.2.1 universal host protocol resources.')

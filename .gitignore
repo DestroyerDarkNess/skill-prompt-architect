@@ -10,3 +10,6 @@ node_modules/
 *.sqlite3-*
 *.sqlite
 *.db
+
+# Private local benchmark workspace (never publish evidence by default).
+.benchmarks/

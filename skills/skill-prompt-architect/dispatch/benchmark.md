@@ -1,0 +1,3 @@
+## Explicit benchmark requests (separate operation)
+
+If the user explicitly asks to benchmark completed outcomes, compare variants or run a regression experiment, read [the benchmark workflow](../benchmark/workflow.md) and use `scripts/benchmark.py`. This is an opt-in operation, not a generation mode or a new gate for Light or Full. Do not run checks without explicit authorization and trusted commands; do not claim a controlled comparison without matched controls. Do not write benchmark results to adaptive memory automatically. If generating prompts as part of an authorized experiment, dispatch each one through the original independent workflow below. For ordinary prompt requests, skip the benchmark references and CLI entirely.
