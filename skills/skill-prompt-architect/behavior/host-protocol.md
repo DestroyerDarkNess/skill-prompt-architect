@@ -4,6 +4,8 @@ The skill core is harness-, model-, provider- and domain-agnostic. It uses the h
 
 ## Discover capabilities, not products
 
+For ordinary generation and local skill inventory, use the shared [host-neutral discovery policy](../references/host-discovery.md). The following experiment-specific capability observations do not replace that policy or require an experiment during generation.
+
 For a requested behavioral experiment only, inspect the actual host's exposed tools, documented interfaces and user-confirmed capabilities. Do not probe arbitrary executables, install software, infer support from a brand, or run paid calls to detect capabilities. Record `available`, `unavailable`, or `unknown` for each material capability. Evidence should be a short, non-sensitive observation (e.g. a visible tool or confirmed export capability); an unknown stays unknown. The same host need not perform evaluation and inference.
 
 Optional CLI validation (Python 3.9+, standard library):

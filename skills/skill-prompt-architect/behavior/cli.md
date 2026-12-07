@@ -49,8 +49,8 @@ Example adapter manifest (illustrative paths; create the files first):
   "experiment_id": "light-release-regression",
   "baseline": {"version": "5.1.0", "skill_dir": "releases/v5.1/skill-prompt-architect"},
   "candidate": {"version": "5.2.0", "skill_dir": "releases/v5.2/skill-prompt-architect"},
-  "adapter": {"script": "opencode.py", "kind": "host", "timeout_seconds": 900, "support_files": []},
-  "skill_path": ".opencode/skills/skill-prompt-architect",
+  "adapter": {"script": "trusted-host-adapter.py", "kind": "host", "timeout_seconds": 900, "support_files": []},
+  "skill_path": "staged/skill-prompt-architect",
   "repetitions": 3,
   "cases": [
     {"case": "H01/case.json", "mode": "Light", "fixture": "fixtures/empty", "prompt": "prompt.md", "artifacts": ["prompt.md"]}
@@ -94,7 +94,7 @@ Copy [adapters/opencode.py](adapters/opencode.py) to the manifest directory. It 
 {"opencode":{"version":"YOUR_EXACT_CLI_VERSION","model":"provider/model","standalone":false}}
 ```
 
-Set `executable` to a trusted native executable if needed. The adapter checks `opencode --version` against the configured version; only set `standalone` true if `opencode run --help` on that version supports it. Set the model alias in the benchmark case and the actual provider/model in the hashed settings. The example uses project-local `.opencode/skills/skill-prompt-architect`; isolate conflicting global/ancestor skills, provider settings, plugins, session state and memory beforehand. The runner does not configure permissions, credentials, providers or model availability. It does not pass `--auto` or continue an existing session. Host may retain logs and incur costs. The bundled adapter does not guess token telemetry or parse version-dependent JSON events; a trusted host-specific instrumentation adapter can supply observed metrics/trace. No live OpenCode compatibility claim is made by the offline test suite.
+Set `executable` to a trusted native executable if needed. The adapter checks `opencode --version` against the configured version; only set `standalone` true if `opencode run --help` on that version supports it. Set the model alias in the benchmark case and the actual provider/model in the hashed settings. For this optional example only, set the manifest adapter script to `opencode.py` and the skill_path to project-local `.opencode/skills/skill-prompt-architect`; isolate conflicting global/ancestor skills, provider settings, plugins, session state and memory beforehand. The runner does not configure permissions, credentials, providers or model availability. It does not pass `--auto` or continue an existing session. Host may retain logs and incur costs. The bundled adapter does not guess token telemetry or parse version-dependent JSON events; a trusted host-specific instrumentation adapter can supply observed metrics/trace. No live OpenCode compatibility claim is made by the offline test suite.
 
 Official references: [OpenCode run command](https://opencode.ai/docs/cli/commands/) and [project-local skills](https://opencode.ai/docs/skills/). Check the installed host's CLI help and configuration before authorizing a real run.
 

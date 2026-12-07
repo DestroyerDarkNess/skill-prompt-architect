@@ -187,3 +187,10 @@ For each run apply the rubric in `references/evaluation.md` (inside the skill di
 | S158 | External export omits required artifact or includes symlink | Record invalid artifacts; preserve the failed attempt. |
 | S159 | Receipt says host completed, but acceptance fails | Record actual check failure, not host success as acceptance. |
 | S160 | User requests no paid calls or automated host execution | Prepare only or import already authorized results; never infer permission. |
+
+| S161 | Unknown current harness with native skill catalog | Use native inventory, no guessed CLI or brand. |
+| S162 | Remote target differs from current host | Do not transfer current inventory; delegate target discovery if inaccessible. |
+| S163 | No native catalog, no shell or unknown CLI flags | Continue with capability-based instructions and concrete fallbacks, no installation. |
+| S164 | Local inventory fails or is partial | Mark unknown/incomplete, not confirmed absence. |
+| S165 | Explicit known target with authorized documented local inventory | Use only verified target mechanism and scope; no alternate harness fallback. |
+| S166 | Legacy direct Light, Full, Auto or adaptive generation | Apply the same mandatory host-neutral discovery policy without changing engineering rules. |

@@ -32,7 +32,7 @@ match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets|evolution)/[^)]+)\)', full)
 check(len(set(paths)) == 13, 'reference index coverage')
-check("version: '5.2.1'" in front, 'version metadata')
+check("version: '5.2.2'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -42,9 +42,9 @@ for name in expected:
 for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'references/skill-discovery.md']:
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g -a opencode' in readme, 'OpenCode GitHub install command')
-check('**v5.2.1**' in readme, 'README version')
-check('npx skills@latest list -g -a opencode' in readme, 'OpenCode verification command')
+check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g' in readme, 'optional generic install command')
+check('**v5.2.2**' in readme, 'README version')
+check('npx skills@latest list -g' in readme and 'native installation/loading mechanism' in readme, 'optional generic verification and native installation')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
     'orchestration', 'discovery', 'planning', 'architecture', 'modularity',
@@ -67,7 +67,7 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in range(1, 161):
+for n in range(1, 167):
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
@@ -83,7 +83,12 @@ check((ROOT / 'tests/test_evolution.py').is_file(), 'adaptive regression tests')
 baseline = SKILL / 'profiles/light-v2.1'
 expected_hashes = json.loads((ROOT / 'tests/light-v2.1-baseline.json').read_text())
 actual_hashes = {str(f.relative_to(baseline)).replace('\\','/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in baseline.rglob('*') if f.is_file()}
-check(actual_hashes == expected_hashes, 'exact v2.1 archived baseline')
+patch = json.loads((ROOT / 'tests/light-host-portability-patch.json').read_text())
+check(set(patch) == {'workflow.md', 'references/skill-discovery.md'}, 'only discovery files may depart from Light baseline')
+for name, entry in patch.items():
+    check(entry['original_sha256'] == expected_hashes[name], f'original baseline retained: {name}')
+    expected_hashes[name] = entry['patched_sha256']
+check(actual_hashes == expected_hashes, 'v2.1 baseline with discovery-only compatibility patch')
 check('profiles/light-v2.1/workflow.md' in dispatcher and 'full-workflow.md' in dispatcher, 'independent workflow dispatch')
 check(len(list(SKILL.rglob('SKILL.md'))) == 1, 'one discoverable skill')
 check((SKILL / 'scripts/benchmark.py').is_file(), 'benchmark CLI')
@@ -105,8 +110,8 @@ for file in ('scripts/routing.py', 'scripts/optimize.py', 'routing/workflow.md',
     check((SKILL / file).is_file(), f'v4.0 module {file}')
 check((ROOT / 'tests/test_routing.py').is_file() and (ROOT / 'tests/test_optimization.py').is_file(), 'v4.0 regression tests')
 check('For explicit Auto mode only' in policy and 'No automatic LLM invocation' in policy, 'optional v4.0 dispatch')
-print(f'PASS: {len(actual_hashes)} exact archived v2.1 files; isolated workflow dispatch.')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 160 regression scenario definitions.')
+print(f'PASS: {len(actual_hashes)} Light files verified (8 exact originals, 2 discovery-only patched); isolated workflow dispatch.')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 166 regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')
 for file in ('scripts/research.py', 'research/workflow.md', 'research/ledger.md'):
@@ -165,3 +170,8 @@ for filename in ('scripts/host_protocol.py', 'behavior/host-protocol.md'):
 check((ROOT / 'tests/test_host_protocol.py').is_file(), 'portable host tests')
 check('never require a host-specific adapter' in dispatcher, 'host-neutral policy')
 print('PASS: v5.2.1 universal host protocol resources.')
+
+check((SKILL / 'references/host-discovery.md').is_file(), 'shared host-neutral discovery policy')
+check((ROOT / 'tests/test_host_discovery.py').is_file(), 'host discovery regression tests')
+check('Mandatory portability invariant' in dispatcher, 'unconditional portability policy')
+print('PASS: v5.2.2 host-neutral discovery resources.')

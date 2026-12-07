@@ -2,22 +2,7 @@
 
 ## Evidence sources
 
-Use the target host's native skill inventory when exposed. If the prompt is for a different host, distinguish current-host availability from target-host availability. A name mentioned in a user example, remote registry, lock file, or documentation is not proof of installation. An entry marked missing is not installed. A locally modified entry may be usable but should be read before selecting it.
-
-When a shell is available, run these read-only inventory commands from the actual project root, replacing `opencode` with the known CLI agent identifier if appropriate:
-
-```sh
-npx skills@latest list -g -a opencode --json
-npx skills@latest list -a opencode --json
-```
-
-The first command enumerates global skills and the second project skills. If the CLI version rejects JSON, retry without `--json`. If the installed package is available locally and network access is constrained, prefer the locally installed CLI or native catalog. `npx ...@latest` may fetch code from npm; honor the host's network/command approvals. Do not silently install packages or modify the project. If the command fails, keep the error and fall back to read-only discovery; do not label a failed command as an empty inventory.
-
-Inspect skill paths reported by the CLI or native catalog. For OpenCode, typical directories include project `.agents/skills`, `.opencode/skills`, `.claude/skills`, and user `~/.agents/skills`, `~/.config/opencode/skills`, `~/.claude/skills`. Paths vary by configuration and host. Check effective configuration/native catalog rather than assuming everything on disk is exposed. Other hosts have different roots. On Windows `~` means the actual user profile, not a literal path. Do not scan the entire disk; stay in relevant roots. Do not follow arbitrary symlinks outside these roots without an identified reason and authorization; canonical links created by the installer can be resolved to a known skill directory.
-
-Read YAML frontmatter from each relevant `SKILL.md`, then read shortlisted instructions when needed to resolve applicability, dependencies or conflicts. Validate that name and description exist and folder name matches the declared name where required by the host. Deduplicate by exact name and resolved path. For duplicate names with different definitions, use the host's confirmed precedence; if unknown, mark the collision unresolved and avoid selecting it. A repository-local skill can be relevant to that project without being global. Recheck scope when switching workspaces.
-
-If the native catalog reports a skill as available, this is sufficient evidence for that host even if no local shell is exposed. If the downstream agent is remote and its inventory is not accessible, request that it discover its own skills by capability without naming unverified skills. Never infer availability from a similarly named skill or from an earlier inventory in another workspace.
+Read and follow the mandatory shared [host-neutral discovery policy](host-discovery.md) before inventory or activation. Its rules apply to this workflow without changing its selection method, coverage requirements, or engineering depth.
 
 ## Selection method — coverage first, relevance second, cost last
 

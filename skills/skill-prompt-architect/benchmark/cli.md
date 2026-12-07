@@ -13,7 +13,7 @@ Paths are relative to the manifest directory, without parent traversal or symlin
   "inventory_file": "inventory.json",
   "context_file": "context.json",
   "settings_file": "settings.json",
-  "agent": "opencode",
+  "agent": "confirmed-host-alias",
   "model": "model-revision",
   "environment": "windows-python312-frozen",
   "harness_files": ["acceptance.py"],

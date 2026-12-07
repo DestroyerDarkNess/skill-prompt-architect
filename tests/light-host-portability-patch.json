@@ -1,0 +1,10 @@
+{
+  "workflow.md": {
+    "original_sha256": "47f2347220cc2290eec79c85179cfe0701fb5a0a8912c2e4d57bec8ec8ae7393",
+    "patched_sha256": "504a49382134bd7b8c0342673dcf12f73a7f3b352d8e6bf6bb56a1e000b3b898"
+  },
+  "references/skill-discovery.md": {
+    "original_sha256": "ca2d3fa75bbc860589da5c4ed801adf06658fdbc2ff9a80bb409788b489a9acb",
+    "patched_sha256": "7db544ed304f3ee3b518480ab4852849a7b28c6c40adfefefda6a282357752c2"
+  }
+}
