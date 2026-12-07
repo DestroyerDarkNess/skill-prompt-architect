@@ -1,10 +1,11 @@
 <div align="center">
 
-# Skill Prompt Architect
-
-**Turn ideas into precise, skill-aware prompts.**
-
-One skill. Two independent workflows. Your agent, your tools, your preferences.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg" />
+    <img src="assets/readme/hero-light.svg" alt="Skill Prompt Architect — Turn ideas into precise, skill-aware prompts. 18 prompting techniques, 22 engineering dimensions, 2 independent workflows, 3 selection profiles." width="100%" />
+  </picture>
+</p>
 
 [![Version](https://img.shields.io/badge/version-3.3.0-18181b?style=flat)](#release-highlights)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-0969da?style=flat)](https://agentskills.io/specification)
@@ -21,20 +22,24 @@ Skill Prompt Architect is an [Agent Skills](https://agentskills.io/specification
 
 Instead of asking your agent to follow every possible best practice, give it a coherent engineering strategy, clear requirements, and a verifiable definition of done.
 
-<div align="center">
-<table>
-  <tr>
-    <td align="center" width="25%"><h3>18</h3>Prompting techniques</td>
-    <td align="center" width="25%"><h3>22</h3>Engineering dimensions</td>
-    <td align="center" width="25%"><h3>2</h3>Independent workflows</td>
-    <td align="center" width="25%"><h3>3</h3>Selection profiles</td>
-  </tr>
-</table>
-</div>
-
 ## Two Modes, One Skill
 
 Choose the engineering approach that fits your task. Both modes preserve quality, correctness, modularity, testing, security, and verification. They differ in how they select specialists and specify the work.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/modes-dark.svg" />
+    <img src="assets/readme/modes-light.svg" alt="Light: original v2.1 pragmatic engineering. Full: modern v3.x comprehensive engineering, default. Both cover quality, testing and verification." width="100%" />
+  </picture>
+</p>
+
+<p align="center">
+  <a href="skills/skill-prompt-architect/profiles/light-v2.1/workflow.md"><strong>Explore the Light workflow</strong></a> &nbsp;·&nbsp;
+  <a href="skills/skill-prompt-architect/full-workflow.md"><strong>Explore the Full workflow</strong></a>
+</p>
+
+<details>
+<summary>Read the mode cards as text</summary>
 
 <table>
   <tr>
@@ -70,6 +75,8 @@ Choose the engineering approach that fits your task. Both modes preserve quality
     </td>
   </tr>
 </table>
+
+</details>
 
 > [!IMPORTANT]
 > Light is not a reduced-quality or minimalist mode. It restores the actual v2.1 workflow, references, and master-prompt template. Full retains the modern strict-coverage workflow. Neither mode has a fixed skill-count limit, and both support optional adaptive memory.
@@ -260,6 +267,16 @@ An optional local learning layer personalizes future prompts using confirmed pre
 
 > Enable local adaptive memory for skill-prompt-architect in strategy mode. Remember that I prefer modular code, strict typing, and comprehensive tests.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/memory-dark.svg" />
+    <img src="assets/readme/memory-light.svg" alt="Memory: preferences and experiences. Strategy: evidence-supported recommendations. Proposal: review-only improvements, no automatic source edits." width="100%" />
+  </picture>
+</p>
+
+<details>
+<summary>Learning levels in text</summary>
+
 <table>
   <tr>
     <td width="33%" valign="top"><h3>01 · Memory</h3><p>Stores scoped preferences and experiences for future tasks.</p></td>
@@ -267,6 +284,8 @@ An optional local learning layer personalizes future prompts using confirmed pre
     <td width="33%" valign="top"><h3>03 · Proposal</h3><p>Also records review-only proposals for improving the skill. Never edits source automatically.</p></td>
   </tr>
 </table>
+
+</details>
 
 ### Personalize your workflow
 
@@ -357,6 +376,7 @@ The Light dispatcher uses the actual archived v2.1 instruction body, eight origi
 ```text
 skill-prompt-architect/
 ├── README.md
+├── assets/readme/                 # Theme-aware README graphics
 ├── skills/
 │   └── skill-prompt-architect/
 │       ├── SKILL.md                 # Mode dispatcher and shared memory
