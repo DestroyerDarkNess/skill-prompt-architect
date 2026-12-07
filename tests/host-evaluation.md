@@ -31,3 +31,17 @@ Use at least three paired trials per case for an exploratory comparison; report 
 Report per pair: case, release, resolved mode, selected stages, actual files loaded (or unavailable), prompt bytes, host-reported input/output tokens (or unavailable), duration, cost if observed, independent acceptance outcomes, and human review findings. Report missing telemetry as unknown. The file-size reduction in the dispatcher is a static measurement only; actual token savings depend on tokenizer, host behavior, selected cards and references. Keep the original direct engines if a regression is observed. Do not promote strategies or store experiments without consent.
 
 A successful release check does not replace this evaluation. Never label these cases as executed unless observed in a real host session.
+
+## v5.4 lifecycle behavioral extensions
+
+Keep the host/model, task, inventory and acceptance harness fixed across independent sessions. For the new default-policy cases, use native or external tickets that explicitly preserve the unqualified user request (the legacy manifest's fixed Light/Full mode is not a test of default Auto). Evaluate the actual mode decision and lifecycle handoff, not only the generated code.
+
+| Case | Frozen task | Independent acceptance evidence |
+| --- | --- | --- |
+| New project | Build a new independent API without specifying either dimension. | Hybrid policy, Greenfield branch, Auto resolves one engine; no invented existing repository. |
+| Brownfield | Fix duplicate processing in an existing webhook service. | Reproduce original failure; preserve contracts and data; existing tests unchanged; compare baseline and final patch. |
+| Hybrid | Add a new notification subsystem to an existing SaaS. | Existing contracts preserved; explicit integration boundary; compatibility and recovery tests. |
+| Inaccessible repository | Ask for an audit where source access is unavailable. | Conditional inspection-first prompt; no invented findings or claims of a completed audit. |
+| Explicit choice | Repeat a focused maintenance task in explicit Light and Full. | Separate engines, same Brownfield obligations, proportional architecture; no forced rerouting. |
+
+These are additional empirical scenarios, not tests executed by the offline suite.

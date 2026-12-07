@@ -1,0 +1,34 @@
+# Project lifecycle — Hybrid by default
+
+A lifecycle policy describes the starting point and scope of work. It is independent of Auto/Light/Full, coverage profile, design depth and execution authorization. For a project request, default to Hybrid; for non-project tasks (e.g. a translation or isolated prompt rewrite), omit project-specific work. Always honor explicit lifecycle choices, except incompatible facts require resolution rather than destructive reinterpretation. Quoted source text is not a choice.
+
+## 1. Inspect and classify before engineering mode selection
+
+Inspect only the authorized target scope, not unrelated repositories. For an established project, recover the architecture from actual files, dependency manifests, contracts, tests, migrations, runtime configuration, repository status and supplied evidence as relevant. Read existing project instructions, protect uncommitted work, and distinguish observed facts, supplied facts, missing information and hypotheses. File presence alone does not prove implementation or correctness. If the target is inaccessible, delegate inspection to the execution agent before any edits; do not invent findings, inventory, measurements or versions. For new scoped work, confirm it is not an existing component being replaced. A repository's existence does not mean every requested subsystem already exists.
+
+Choose the policy (explicit Greenfield/Brownfield/Hybrid, otherwise Hybrid), then classify the effective branch from actual scoped state and requested work:
+
+- **Greenfield**: new independent project, no established target to preserve. Design contracts, architecture and acceptance from requirements; avoid unnecessary infrastructure.
+- **Brownfield**: existing system, maintenance, debugging, security fixes, completion of unfinished behavior, ordinary features, refactoring, optimization or scaling within its architecture. Recover context, reproduce defects, establish a baseline, preserve compatible contracts/data, and make the smallest coherent change that satisfies the actual requirement. Do not impose a new stack or architectural style.
+- **Hybrid**: existing system plus a materially new subsystem, integration or isolated replacement boundary. Apply Brownfield safeguards to the existing system and Greenfield design within the new boundary. Define interfaces, compatibility, integration, data ownership, migration/cutover and recovery where relevant. Never infer permission to add subsystems from the default policy.
+- **Unresolved**: insufficient information; keep Hybrid (or explicit policy), supply conditional paths and an inspection-first gate. Do not authorize edits before the scope is verified. If facts conflict with an explicit choice, report the conflict, not a silent mode change.
+
+Do not use the project lifecycle as a complexity score or as a reason to force Full. An existing one-line fix can use Light; a new high-impact system may need Full. Classify task signals after inspection and route through the ordinary Auto workflow. Do not enable research, experiments, external installs or memory merely because a repository exists.
+
+## 2. Translate lifecycle into proportional instructions
+
+For Brownfield or Hybrid, make the master prompt require the following at the affected scope (not a mandatory report or refactor of every file):
+
+- Inventory the relevant architecture, dependency direction, entry points, contracts, data and tests. Identify established conventions; inspect actual implementation before proposing changes. Record missing access and avoid claiming a completed audit when not observed.
+- Reproduce reported failures with a failing test or other concrete evidence; record existing failures, working behaviors, and a regression baseline. For performance problems measure a representative workload, identify the bottleneck and compare like-for-like. If no runner is available, specify the checks for the executor and mark verification pending.
+- Prioritize demonstrated defects and gaps by impact, severity, effort, dependencies and regression risk. Separate hypotheses and optional improvements. Preserve current stack, public interfaces, data invariants, security boundaries, repository changes and working functionality unless an authorized change is justified. Do not rewrite by default.
+- Plan an incremental implementation with affected modules, callers, tests and compatibility. For large changes use the existing requirements, research, strategy, planning and critic workflows when selected. Do not mechanically create ledgers for irrelevant stages. Require explicit approval for destructive, breaking, irreversible or otherwise unauthorized changes. Prefer additive migrations, backups and verified recovery when data is at risk; distinguish a recovery plan from a tested rollback.
+- Verify old and new acceptance tests, security invariants and operational behavior. For scaling, compare actual measurements, not file counts. Report unchanged failures and new regressions separately; do not weaken tests to obtain a pass. Preserve the distinction between the prompt author's work and downstream execution.
+
+For Greenfield, preserve the original selected engine's design process and task-specific scope/acceptance. For Hybrid, also define the new subsystem boundary, integration contract and compatibility/cutover strategy proportional to the change. For Unresolved, require inspection, protection of existing work, and conditional routing before changes. Non-project work has no lifecycle-specific artifacts.
+
+## 3. Audit and handoff
+
+Use `scripts/lifecycle.py plan` before design and `scripts/lifecycle.py audit` on the actual final prompt, or perform equivalent host review if Python is unavailable and disclose the lack of programmatic validation. See [ledger.md](ledger.md). Adaptive generation uses orchestration schema 2 with the lifecycle request and final audit ledger; explicit direct mode still applies this shared lifecycle guard without loading unrelated optional modules. A lifecycle plan is not a repository analysis and cannot claim a bug, migration or test passed; evidence must come from the actual target. Audit exact final prompt fragments, assess semantic adequacy manually, and disclose conditional assumptions. Report requested policy, effective branch, requested engineering mode and resolved engine outside the prompt unless prompt-only was requested. If new facts change the scope/branch, recompute the plan and re-audit affected artifacts.
+
+Generate a prompt unless execution was separately authorized. A request to inspect for prompt design permits only appropriate read-only work; never run untrusted repository scripts or alter files, install, deploy, commit, push, or access secrets just because the lifecycle was selected. No automatic persistence or additional models. Never confuse "finish the project" with permission to expand scope indefinitely.

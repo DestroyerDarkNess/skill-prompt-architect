@@ -1,4 +1,4 @@
-"""Auto is advisory and never changes the legacy explicit/default modes."""
+"""Auto is the default dispatcher and never changes explicit engine choices."""
 import copy
 from pathlib import Path
 import sys
@@ -12,10 +12,13 @@ import benchmark as bm
 class RoutingTests(unittest.TestCase):
     def mode(self, requested=None, signals=None, preference=None, evidence=None):
         return routing.route(dict(requested=requested,signals=signals or [],preference=preference),evidence)['selection_mode']
-    def test_legacy_full(self): self.assertEqual(self.mode(signals=['narrow-edit']),'Full')
+    def test_default_auto_narrow(self): self.assertEqual(self.mode(signals=['narrow-edit']),'Light')
     def test_explicit_light(self): self.assertEqual(self.mode('Light',['exhaustive-coverage'],'Full','Full'),'Light')
     def test_explicit_full(self): self.assertEqual(self.mode('Full',['narrow-edit'],'Light','Light'),'Full')
-    def test_legacy_preference(self): self.assertEqual(self.mode(preference='Light',evidence='Full'),'Light')
+    def test_default_auto_preference(self): self.assertEqual(self.mode(preference='Light'),'Light')
+    def test_default_auto_matched_evidence(self): self.assertEqual(self.mode(preference='Light',evidence='Full'),'Full')
+    def test_default_auto_complex(self): self.assertEqual(self.mode(signals=['cross-system']),'Full')
+    def test_default_auto_metadata(self): self.assertEqual(routing.route(dict(requested=None,signals=['ordinary-project']))['effective_request'],'Auto')
     def test_auto_normal(self): self.assertEqual(self.mode('Auto',['ordinary-project']),'Light')
     def test_auto_complex(self): self.assertEqual(self.mode('Auto',['complex-integration']),'Full')
     def test_auto_uncertain(self): self.assertEqual(self.mode('Auto'),'Full')

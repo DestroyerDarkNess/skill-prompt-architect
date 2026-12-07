@@ -4,6 +4,7 @@ import json
 import sys
 
 import consistency
+import lifecycle
 import context_budget
 import critic
 import planning
@@ -30,8 +31,10 @@ def unique_enum(values, options):
 def plan(request):
     """No inference or tool calls: host declares grounded signals and existing mode resolution."""
     shape(request, ('schema', 'scope', 'requested_mode', 'resolved_mode', 'policy',
-                    'signals', 'requested_modules', 'research_access'))
-    require(type(request['schema']) is int and request['schema'] == 1, 'unsupported schema')
+                    'signals', 'requested_modules', 'research_access'), ('lifecycle',))
+    require(type(request['schema']) is int and request['schema'] in (1, 2), 'unsupported schema')
+    modern = request['schema'] == 2
+    require(('lifecycle' in request) == modern, 'schema 2 requires lifecycle; schema 1 is historical')
     scope = ident(request['scope'])
     requested = request['requested_mode']
     require(requested is None or requested in ('Light', 'Full', 'Auto'), 'invalid requested mode')
@@ -43,6 +46,11 @@ def plan(request):
     explicit = unique_enum(request['requested_modules'], MODULES)
     chosen = {m: ['explicit_request'] for m in explicit}
     blockers, advisories = [], []
+    life = lifecycle.plan(request['lifecycle']) if modern else None
+    if modern:
+        require(life['scope'] == scope, 'lifecycle scope mismatch')
+        blockers.extend('lifecycle:' + x for x in life['blockers'])
+        advisories.extend('lifecycle:' + x for x in life['advisories'])
 
     def add(module, reason):
         reasons = chosen.setdefault(module, [])
@@ -82,6 +90,8 @@ def plan(request):
     stages = []
     def stage(name, phase, reasons):
         stages.append({'id': name, 'phase': phase, 'reasons': reasons})
+    if modern and life['branch'] != 'NotApplicable':
+        stage('lifecycle', 'before_design', ['project_lifecycle_' + life['branch'].lower()])
     for name in ('requirements', 'research', 'strategy', 'skill_gaps'):
         if name in chosen:
             stage(name, 'before_design', chosen[name])
@@ -90,22 +100,29 @@ def plan(request):
         if name in chosen:
             stage(name, 'refine_and_review', chosen[name])
     stage('final_handoff', 'delivery', ['final_text_and_original_mode_audit'])
-    return {'schema': 1, 'scope': scope, 'mode': mode, 'policy': policy,
+    result = {'schema': request['schema'], 'scope': scope, 'mode': mode, 'policy': policy,
             'request_sha256': digest(request), 'stages': stages,
             'status': 'blocked' if blockers else 'planned', 'blockers': blockers,
             'advisories': advisories, 'not_automatic': ['benchmark', 'optimization', 'installation', 'memory_writes', 'task_execution']}
+    if modern:
+        result['lifecycle'] = life
+        result['requested_mode'] = requested or 'Auto'
+    return result
 
 
 def audit(data, today=None):
     """Re-run existing validators on actual submitted ledgers, not claimed PASS summaries."""
     shape(data, ('schema', 'request', 'plan_sha256', 'ledgers', 'prompt', 'mode_audit'))
-    require(type(data['schema']) is int and data['schema'] == 1, 'unsupported schema')
+    require(type(data['schema']) is int and data['schema'] in (1, 2), 'unsupported schema')
     p = plan(data['request'])
+    require(data['schema'] == p['schema'], 'delivery/request schema mismatch')
     require(data['plan_sha256'] == digest(p), 'orchestration plan changed')
     mode, scope = p['mode'], p['scope']
     active = {s['id'] for s in p['stages']} & set(MODULES)
     ledgers = data['ledgers']
     allowed = active | ({'handoff'} if 'requirements' in active else set())
+    if p['schema'] == 2 and p['lifecycle']['branch'] != 'NotApplicable':
+        allowed.add('lifecycle')
     require(isinstance(ledgers, dict) and set(ledgers) <= allowed, 'unplanned ledger')
     prompt = requirements.text(data['prompt'], 300000)
     ph = digest(prompt)
@@ -119,6 +136,10 @@ def audit(data, today=None):
             blockers.append(name + ':' + status)
         elif status == 'conditional_attestation':
             advisories.append(name + ':conditional_attestation')
+    if 'lifecycle' in ledgers:
+        l = ledgers['lifecycle']
+        require(l['request'] == data['request']['lifecycle'] and l['prompt'] == prompt, 'lifecycle final handoff mismatch')
+        record('lifecycle', lifecycle.audit(l), READY)
     active_requirements = set()
     if 'requirements' in ledgers:
         b = ledgers['requirements']
@@ -201,7 +222,7 @@ def audit(data, today=None):
         if status != 'pass':
             blockers.append('original_mode_audit:' + status)
         reports['original_mode_audit'] = status + '_host_attestation'
-    return {'schema': 1, 'mode': mode, 'plan_sha256': data['plan_sha256'], 'prompt_sha256': ph,
+    return {'schema': p['schema'], 'mode': mode, 'plan_sha256': data['plan_sha256'], 'prompt_sha256': ph,
             'status': 'blocked' if blockers else ('conditional_attestation' if advisories else 'review_ready_attestation'),
             'blockers': blockers, 'advisories': advisories, 'reports': reports,
             'limitations': 'Host-declared signals, consent, counts and original audit. Revalidates supplied ledgers; does not interpret prose, invoke models, search, execute tasks, or prove truth.'}

@@ -3,16 +3,16 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg" />
-    <img src="assets/readme/hero-light.svg" alt="Skill Prompt Architect — Turn ideas into precise, skill-aware prompts. 18 prompting techniques, 22 engineering dimensions, 2 independent workflows, 3 selection profiles. Optional Auto routing." width="100%" />
+    <img src="assets/readme/hero-light.svg" alt="Skill Prompt Architect — Design, improve and evolve software and prompts. 18 prompting techniques, 22 engineering dimensions, 2 independent workflows, 3 selection profiles. Default Auto routing and Hybrid lifecycle." width="100%" />
   </picture>
 </p>
 
-[![Version](https://img.shields.io/badge/version-5.2.2-18181b?style=flat)](#release-highlights)
+[![Version](https://img.shields.io/badge/version-5.5.0-18181b?style=flat)](#project-lifecycle)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-0969da?style=flat)](https://agentskills.io/specification)
 [![Stars](https://img.shields.io/github/stars/DestroyerDarkNess/skill-prompt-architect?style=flat&logo=github)](https://github.com/DestroyerDarkNess/skill-prompt-architect/stargazers)
 [![Issues](https://img.shields.io/github/issues/DestroyerDarkNess/skill-prompt-architect?style=flat)](https://github.com/DestroyerDarkNess/skill-prompt-architect/issues)
 
-[Getting Started](#getting-started) · [Light & Full](#two-modes-one-skill) · [Usage](#usage) · [Adaptive Memory](#adaptive-memory) · [Benchmark](#outcome-benchmark) · [Behavioral Evaluation](#behavioral-evaluation) · [Consistency](#semantic-consistency) · [Technical Knowledge](#technical-knowledge-memory) · [Skill Intelligence](#skill-intelligence) · [Context Budget](#context-budget) · [Skill Gaps](#skill-gap-discovery) · [Auto Routing](#smart-routing) · [Optimization](#prompt-optimization) · [Research](#research-engine) · [Requirements](#requirements-intelligence) · [Strategy](#strategic-decision--feasibility) · [Critic](#adversarial-critic) · [Planning](#planning--dependency) · [Orchestration](#intelligent-orchestration) · [Validation](#validation)
+[Getting Started](#getting-started) · [Lifecycle](#project-lifecycle) · [Engineering Modes](#two-modes-one-skill) · [Usage Examples](#usage--practical-examples) · [Automatic Prompt Hook](#automatic-prompt-hook) · [Adaptive Memory](#adaptive-memory) · [Benchmark](#outcome-benchmark) · [Behavioral Evaluation](#behavioral-evaluation) · [Consistency](#semantic-consistency) · [Technical Knowledge](#technical-knowledge-memory) · [Skill Intelligence](#skill-intelligence) · [Context Budget](#context-budget) · [Skill Gaps](#skill-gap-discovery) · [Auto Routing](#smart-routing) · [Optimization](#prompt-optimization) · [Research](#research-engine) · [Requirements](#requirements-intelligence) · [Strategy](#strategic-decision--feasibility) · [Critic](#adversarial-critic) · [Planning](#planning--dependency) · [Orchestration](#intelligent-orchestration) · [Validation](#validation)
 
 </div>
 
@@ -22,14 +22,103 @@ Skill Prompt Architect is an [Agent Skills](https://agentskills.io/specification
 
 Instead of asking your agent to follow every possible best practice, give it a coherent engineering strategy, clear requirements, and a verifiable definition of done. The core is harness-, model-, provider- and domain-agnostic; no host-specific adapter is required.
 
+## Automatic Prompt Hook
+
+Use the architect manually as before, or enable a host-owned pre-message integration once and let it compile incoming tasks automatically. **Disabled by default.** Installing this skill alone cannot register an input hook: Agent Skills defines skill loading, not a universal pre-message interception API. See the [specification](https://agentskills.io/specification) and [client integration guide](https://agentskills.io/client-implementation/adding-skills-support).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hooks-dark.svg" />
+    <img src="assets/readme/hooks-light.svg" alt="Optional host hook: disabled passes original; enabled invokes the actual architect then delivers compiled instructions to the downstream model." width="100%" />
+  </picture>
+</p>
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `enabled` | `false` | Manual skill usage; original messages pass through unchanged. |
+| `scope` | `tasks` | Compile task turns only; `all-user-text` includes conversations and follow-ups. Control and manual-skill turns always bypass. |
+| `transport` | `auto` | Prefer replacement, then user-context augmentation; explicit transport requests never silently change. |
+| `engineering_mode` | `Auto` | Existing routing; explicit user choices win. |
+| `lifecycle` | `Hybrid` | Existing lifecycle selection; explicit user choices win. |
+
+### Enable it in a compatible host
+
+Register the [host-neutral hook protocol](skills/skill-prompt-architect/hooks/protocol.md) in your host's verified pre-message facility or application middleware. Supply trusted event, session and context snapshot metadata and observed capabilities. The host owns this configuration; the skill never modifies global settings. For example, the host can provide the following configuration object:
+
+```json
+{
+  "enabled": true,
+  "scope": "tasks",
+  "transport": "auto",
+  "engineering_mode": "Auto",
+  "lifecycle": "Hybrid"
+}
+```
+
+This is protocol configuration, not a universal host configuration file. Set `enabled` to `false` to restore manual use. A host must be able to invoke the real skill in a compile-only stage, preserve context and attachments, identify nested calls, and deliver the output at user-message privilege. No brand-specific adapter is required by the core; a host with no suitable hook or middleware must continue to use manual activation.
+
+### Use it without mentioning the architect
+
+After registering and enabling the integration, submit ordinary tasks such as:
+
+```text
+Fix the race condition in the worker. Keep the public API compatible and add a regression test.
+```
+
+```text
+Inspect this repository, find incomplete functionality, and implement the highest-impact authorized improvements.
+```
+
+```text
+Design and build a new inventory API with transactional stock reservations and tests.
+```
+
+The compiler loads the existing skill workflows, selects the lifecycle and engineering mode, and returns a master prompt. A replacement-capable host sends that master prompt with the original request preserved verbatim as one user message. A context-only host keeps the original message and adds the compiled instructions at user privilege. The downstream agent retains the original authorization, conversation, attachments and tools; it can execute the requested task if authorized, without another manual copy/paste step.
+
+The generic integration supports a two-phase JSON CLI (`prepare`, `finish`) or the synchronous Python `intercept(request, compile_skill)` API. See the [workflow](skills/skill-prompt-architect/hooks/workflow.md) for timeout, recursion, failure and privacy boundaries. The compiler must be a real host-provided skill invocation; Python does not generate prompts or invoke a provider itself. A complete compile may add one or more model calls, latency and token cost; the host must authorize these and enforce budgets. If compilation fails, the middleware passes the original input unchanged and asks the host to show a notice. No persistence or automatic provider calls are introduced by the middleware.
+
+## Project Lifecycle
+
+**v5.5.0** — Optional Prompt Interception, with Software Evolution & Maintenance Architecture. Two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/lifecycle-dark.svg" />
+    <img src="assets/readme/lifecycle-light.svg" alt="Hybrid default lifecycle chooses Greenfield, Brownfield or Hybrid from project state. Auto independently selects Light or Full." width="100%" />
+  </picture>
+</p>
+
+| Lifecycle | When to use | Responsibilities |
+| --- | --- | --- |
+| Greenfield | New independent project | Requirements, design, contracts, acceptance criteria. |
+| Brownfield | Existing codebase, bugs, features, refactoring, scaling | Inspect actual implementation; reproduce defects; preserve compatibility, data and architecture; verify regressions. |
+| Hybrid (default policy) | New projects, established projects, or new subsystems inside existing software | Resolve the effective branch from evidence; combine new design and existing-system safeguards only when needed. |
+
+Hybrid is not an instruction to add complexity. A small bug fix resolves Brownfield; a new application resolves Greenfield; adding a new subsystem to an established product resolves Hybrid. Unknown state requires inspection before changes. Non-project requests skip lifecycle-specific work.
+
+| Request | Lifecycle policy → effective branch | Engineering mode |
+| --- | --- | --- |
+| Fix a bug in this service | Hybrid → Brownfield | Auto, often Light for a focused edit |
+| Design a new standalone API | Hybrid → Greenfield | Auto, based on task risk and complexity |
+| Add a new billing subsystem | Hybrid → Hybrid | Auto, often Full for a high-impact integration |
+| Audit an inaccessible repository | Hybrid → Unresolved | Auto, conservative under uncertainty |
+| Explicit Brownfield + Light | Brownfield → Brownfield if compatible | Light |
+
+The shared [lifecycle workflow](skills/skill-prompt-architect/lifecycle/workflow.md) applies to both direct and orchestrated generation. The [lifecycle ledger](skills/skill-prompt-architect/lifecycle/ledger.md) validates the scope, final prompt fragments and declared review; it does not inspect repositories or run tests itself. The original Light and Full engineering workflows remain independent.
+
+```bash
+python scripts/lifecycle.py plan request.json
+python scripts/lifecycle.py audit delivery.json
+```
+
 ## Two Modes, One Skill
 
-Choose the engineering approach that fits your task, or explicitly request [Auto routing](#smart-routing). Both modes preserve quality, correctness, modularity, testing, security, and verification. They differ in how they select specialists and specify the work.
+By default, [Auto routing](#smart-routing) chooses one engineering engine based on grounded task signals, confirmed preferences and applicable benchmark evidence. Override it with Light or Full. Both modes preserve quality, correctness, modularity, testing, security, and verification. They differ in how they select specialists and specify the work.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/modes-dark.svg" />
-    <img src="assets/readme/modes-light.svg" alt="Light: original v2.1 pragmatic engineering. Full: modern v3.x comprehensive engineering, default. Both cover quality, testing and verification." width="100%" />
+    <img src="assets/readme/modes-light.svg" alt="Light: original v2.1 pragmatic engineering. Full: modern v3.x comprehensive engineering. Both cover quality, testing and verification." width="100%" />
   </picture>
 </p>
 
@@ -39,7 +128,7 @@ Choose the engineering approach that fits your task, or explicitly request [Auto
 </p>
 
 > [!IMPORTANT]
-> Light is not a reduced-quality or minimalist mode. It restores the actual v2.1 workflow, references, and master-prompt template. Full retains the modern strict-coverage workflow. Neither mode has a fixed skill-count limit, and both support optional adaptive memory.
+> Auto is the default routing policy, not a third engine. Light is not a reduced-quality or minimalist mode. It restores the actual v2.1 workflow, references, and master-prompt template. Full retains the modern strict-coverage workflow. Neither mode has a fixed skill-count limit, and both support optional adaptive memory.
 
 ### At a glance
 
@@ -51,7 +140,7 @@ Choose the engineering approach that fits your task, or explicitly request [Auto
 | Prompt detail | Task-specific, with room for implementation choices | Detailed contracts and engineering guidance |
 | Quality, testing, security | Required where applicable | Required where applicable |
 | Adaptive memory | Supported | Supported |
-| Default on installation | No | Yes |
+| Default selection | Chosen by Auto when appropriate | Chosen by Auto when appropriate |
 
 ## Getting Started
 
@@ -125,85 +214,234 @@ npx skills@latest add DestroyerDarkNess/skill-prompt-architect --list
 
 Compatible with Windows, Linux, and macOS. No additional repository dependencies or dedicated API keys are required to use the skill itself.
 
-## Usage
+## Usage — practical examples
 
-Ask your agent to use `skill-prompt-architect` and describe your task. Unqualified generation now uses adaptive orchestration to choose relevant modules while preserving the existing engine preference or Full default. Direct Light, Full and Auto requests retain their existing workflows unless you explicitly request orchestration. You do not need to install a second skill.
+Ask your agent to use `skill-prompt-architect` and describe the result you need. **Hybrid + Auto** is the default configuration; adaptive orchestration selects only relevant optional stages. Explicit Light/Full without orchestration keeps its direct workflow, with the same lifecycle guard. You can select either dimension independently. The default output is a master prompt, not permission to modify a repository. Explicitly request implementation if you want the agent to carry out the resulting plan.
 
-```text
-Use skill-prompt-architect to design a prompt for my project.
-Research material unknowns, compare solutions when necessary, and preserve my scope.
-```
-
-To use a specific engine with adaptive orchestration, say `Use skill-prompt-architect in Light mode with orchestration.`
-
-### Light mode
+### 1. Let the architect decide (default)
 
 ```text
-Use skill-prompt-architect in Light mode.
-Create a prompt for a modular Python API with FastAPI that returns the
-local date, time, and current weather for any country.
-Select the best compatible installed skills and keep the design proportional.
+Use skill-prompt-architect for my project. Inspect the available context,
+identify whether I need a new build, maintenance, or a new subsystem in an
+existing codebase. Choose the appropriate engineering engine, preserve my
+requirements, and produce an execution-ready prompt with verifiable acceptance
+criteria. Disclose any material unknowns before making technical commitments.
 ```
 
-### Full mode
+### 2. Build a new project from scratch
 
 ```text
-Use skill-prompt-architect in Full mode.
-Create a prompt for a new OpenAI v1-compatible Rust service with integration
-tests, comprehensive engineering coverage, explicit architecture decisions,
-and verifiable acceptance criteria. I want to approve the plan first.
+Use skill-prompt-architect with Greenfield lifecycle and Auto engineering.
+Design a modular multi-tenant webhook API in Python. Compare viable persistence
+and processing approaches under my budget and deployment constraints. Define
+idempotency, tenant isolation, transaction boundaries, retry behavior, and
+failure recovery. Include independent concurrency and acceptance tests.
+Deliver a master prompt; do not implement the project yet.
 ```
 
-<details>
-<summary><strong>More examples</strong></summary>
+### 3. Audit and improve an existing repository
 
-<br />
+```text
+Use skill-prompt-architect with intelligent orchestration to act as the senior
+software architect of this existing repository.
+Inspect the actual codebase, architecture, dependencies, documentation, tests,
+implementation status, and existing technical decisions. Identify functional
+defects, architectural weaknesses, security risks, scalability bottlenecks,
+technical debt, incomplete features, and unnecessary complexity.
+Prioritize findings by impact, evidence, implementation cost and regression risk.
+Preserve the technology stack, valid architecture, public contracts and working
+functionality unless a change is justified and authorized. Design an incremental
+improvement strategy with dependency ordering, compatibility, migrations,
+regression tests and recovery procedures. Generate an execution-ready plan.
+Implement only the changes I authorize and verify them with actual tests and
+measurements. Do not rebuild the project or claim unverified improvements.
+```
 
-**Existing codebase**
+### 4. Diagnose and fix a difficult production bug
 
-> Create a prompt to implement a new endpoint right now in my existing FastAPI project. Respect the repository's architecture and select only my relevant installed skills.
+```text
+Use skill-prompt-architect in Brownfield lifecycle and Auto engineering.
+Investigate why background jobs are processed twice after workers restart.
+Inspect the current claim, retry, lease and transaction logic. Reproduce the
+failure with a deterministic test before proposing a fix. Trace its root cause,
+protect existing data and public behavior, and design the smallest coherent
+correction. Include concurrent-worker and crash-recovery regression tests.
+Separate established findings from hypotheses. Produce a patch-ready prompt.
+```
 
-**Creative and multimodal tasks**
+### 5. Scale an existing API using measurements
 
-> Improve this prompt for generating jewelry product images from references while preserving the piece's design and materials. Do not generate the images yet.
+```text
+Use skill-prompt-architect in Brownfield lifecycle. Analyze the existing API
+and database under a representative workload. Establish baseline throughput,
+latency percentiles, error rates, query plans and resource consumption using
+available measurements. Identify actual bottlenecks and compare incremental
+optimizations before recommending architectural changes. Preserve correctness
+and compare the same workload before and after. Do not introduce a distributed
+system or new infrastructure merely to make the design look scalable.
+```
 
-**Prompt audit**
+### 6. Finish a partially implemented product
 
-> Use skill-prompt-architect to review my existing prompt. Identify missing requirements, conflicting instructions, unverified skill names, and weak acceptance criteria.
+```text
+Use skill-prompt-architect to inspect this unfinished repository. Reconcile the
+requirements, documentation, routes, data models, UI, tests and actual behavior.
+Distinguish implemented, partially implemented, missing and unverifiable
+features. Identify dependency blockers and produce a prioritized completion
+plan with milestones and acceptance tests. Preserve working components and
+avoid expanding beyond the agreed product scope. Ask for approval before edits.
+```
 
-</details>
+### 7. Add a new subsystem to an existing platform
+
+```text
+Use skill-prompt-architect with Hybrid lifecycle and Auto engineering.
+Add a durable notification subsystem to our existing SaaS without replacing
+its current authentication, billing or persistence architecture. Inspect
+existing event contracts and data ownership. Design the new subsystem within
+an explicit boundary and specify integration, idempotency, delivery failures,
+backward compatibility and deployment order. Include migration and recovery
+checks, and require approval for breaking changes. Generate the master prompt.
+```
+
+### 8. Modernize a legacy service incrementally
+
+```text
+Use skill-prompt-architect in Brownfield lifecycle and Full mode with orchestration.
+Recover the actual architecture of this legacy service. Identify coupling,
+unsupported dependencies and maintainability risks with evidence. Compare
+incremental refactoring, boundary extraction and replacement only where justified.
+Propose compatibility tests, versioned interfaces, phased migration, rollout and
+rollback checks. Retain existing behavior and data. Do not authorize a rewrite,
+framework migration or dependency upgrade until the plan is approved.
+```
+
+### 9. Security hardening and regression protection
+
+```text
+Use skill-prompt-architect in Brownfield lifecycle to review the authorization,
+input validation, tenant boundaries, secrets handling and trust relationships
+of this repository. Reproduce suspected issues safely in an authorized local
+environment. Prioritize confirmed risks, recommend targeted corrections and
+specify negative, boundary and regression tests. Do not expose secrets or
+interact with production systems. Report unverified findings separately.
+```
+
+### 10. Migrate a database or API contract safely
+
+```text
+Use skill-prompt-architect with Hybrid lifecycle and Full engineering.
+Plan a compatible migration of our existing API to a new versioned persistence
+boundary. Inventory callers, schemas, historical data, dependencies and current
+failure modes. Define invariants, migration sequencing, compatibility windows,
+validation on realistic copies, rollback or recovery, and cutover criteria.
+Do not run migrations against production or remove old fields without approval.
+```
+
+### 11. Make a focused change without overengineering (Light)
+
+```text
+Use skill-prompt-architect in Light mode and Brownfield lifecycle.
+Create a prompt to add cursor pagination to an existing FastAPI endpoint.
+Inspect the current service, models and database queries. Preserve response
+compatibility, authorization, ordering and the repository's conventions.
+Add boundary and regression tests. Keep the solution proportional and do not
+introduce new architecture or dependencies unless necessary.
+```
+
+### 12. Design a demanding new integration (Full)
+
+```text
+Use skill-prompt-architect in Full mode with orchestration and Greenfield lifecycle.
+Create a prompt for a new OpenAI v1-compatible Rust service with independent
+specialist coverage, explicit architecture and dependency direction, verified
+provider contracts, timeout and cancellation handling, and integration tests.
+Preserve the requested stack and constraints. I want to approve the plan first.
+```
+
+### 13. Review a pull request before merging
+
+```text
+Use skill-prompt-architect in Brownfield lifecycle to review the proposed diff
+against the current repository. Trace changed behavior, public contracts,
+security boundaries, test gaps and migration implications. Prioritize specific
+findings with file and line references, reproduction steps and suggested fixes.
+Distinguish blocking defects from optional style improvements. Do not merge,
+commit or alter the branch; return a review-ready remediation prompt.
+```
+
+### 14. Recover architecture and plan a roadmap
+
+```text
+Use skill-prompt-architect to recover the architecture of this existing project.
+Map actual component boundaries, dependency direction, data flow, critical
+interfaces, deployment assumptions and test coverage. Identify documentation
+that disagrees with code, and distinguish observed behavior from inference.
+Produce a prioritized technical roadmap for stability, completion and growth,
+with measurable milestones and explicit scope exclusions. Do not change code.
+```
+
+### 15. Investigate a regression after an upgrade
+
+```text
+Use skill-prompt-architect in Brownfield lifecycle and Auto engineering.
+Compare the last known working revision with the current revision. Identify
+changed dependencies, contracts and runtime behavior; reproduce the regression
+with a frozen input and independent checks. Propose a minimal correction or
+compatible rollback with verification. Preserve the current unrelated changes
+and record failures that already existed before the upgrade.
+```
+
+### 16. Non-software tasks and prompt audits
+
+```text
+Use skill-prompt-architect to improve this prompt for jewelry product images
+from reference photos. Preserve the original piece's design and materials.
+Specify lighting, composition, context and fidelity checks. Do not generate
+images or impose software lifecycle requirements.
+```
+
+```text
+Use skill-prompt-architect to audit my existing prompt. Identify conflicting
+instructions, missing requirements, unverified skill names and weak acceptance
+criteria. Produce a corrected prompt without executing the underlying task.
+```
 
 ### What you receive
 
 | Output | Purpose |
 | --- | --- |
-| **Master Prompt** | A task-specific, ready-to-use prompt for the execution agent. |
+| **Master Prompt** | Task-specific instructions for the execution agent. |
+| **Lifecycle & engineering decision** | Requested policy and effective branch; Auto resolves exactly one engine. |
 | **Selected Skills** | Verified skill names, roles, and downstream activation phases. |
 | **Coverage & Gaps** | Applicable capabilities, assumptions, missing specialists, and explicit fallbacks. |
-| **Acceptance criteria** | Concrete checks for determining whether the task is complete. |
+| **Acceptance criteria** | Concrete checks for determining whether work is complete. |
 
-The skill generates instructions; it does not execute the underlying task or automatically install other skills. Selected skills are recommended for downstream activation, not claimed to have been executed. Output adapts to the language of your request; the skill's internal instructions are in English.
+The skill generates instructions; it does not automatically execute the underlying task or install other skills. Selected skills are recommended for downstream activation, not claimed to have been executed. Output adapts to the language of your request; internal instructions are in English.
+
 
 ## How It Works
 
 ```mermaid
 flowchart TD
-    A[User idea or existing prompt] --> B[Discover available skills and task context]
-    M[Optional local memory] -. Preferences and relevant experience .-> B
-    B --> C{Selection mode}
-    B -. Material unknowns .-> R[Optional research and evidence]
-    R -. Findings before design .-> L
-    R -. Findings before design .-> F
+    A[User idea, existing repository or prompt] --> B[Inspect authorized scope and discover capabilities]
+    B --> H{Lifecycle policy: Hybrid by default}
+    H --> G[Greenfield / Brownfield / Hybrid / conditional]
+    G --> C{Engineering mode: Auto by default}
+    M[Optional confirmed memory] -. Preferences and relevant experience .-> C
     C -->|Light| L[Original v2.1 workflow]
     C -->|Full| F[Modern v3.x workflow]
-    L --> Q[Mode-specific evaluation and coverage checks]
+    G -. Relevant stages .-> R[Research, requirements and strategy when needed]
+    R -. Findings before design .-> L
+    R -. Findings before design .-> F
+    L --> Q[Mode, lifecycle and selected module audits]
     F --> Q
     Q --> P[Master prompt and selected skills]
-    P --> E[Downstream agent execution]
+    P --> E[Separately authorized downstream execution]
     E -. Explicit feedback and evidence .-> M
 ```
 
-The architect identifies requirements and available capabilities, inspects relevant skill instructions, selects suitable prompting techniques, resolves conflicts, and defines a task-specific workflow. The execution agent activates the selected specialists at the appropriate stages.
+The architect establishes the project lifecycle from evidence, identifies requirements and available capabilities, inspects relevant skill instructions, selects suitable prompting techniques, resolves conflicts, and defines a task-specific workflow. The execution agent activates the selected specialists at the appropriate stages.
 
 ### Selection profiles
 
@@ -221,6 +459,7 @@ One profile is selected for the task unless explicitly specified. Light restores
 
 | Capability | Description |
 | --- | --- |
+| Project lifecycle | Default Hybrid, evidence-based Greenfield/Brownfield/Hybrid selection and final prompt guard. |
 | Requirements intelligence | Optional source-grounded scope analysis, ambiguity resolution and acceptance traceability. |
 | Research and evidence | Optional pre-design investigation, source provenance, contradictory evidence, and scoped decision records. |
 | Prompt engineering | 18 techniques from the DAIR.AI guide, selected by task and model capabilities. |
@@ -243,16 +482,16 @@ See [prompting techniques](skills/skill-prompt-architect/references/techniques.m
   </picture>
 </p>
 
-One request, a proportional workflow. Since v5.1 the entry point links to [operation-specific dispatch cards](skills/skill-prompt-architect/dispatch/) instead of loading every optional operation into the initial instructions. The host identifies material task signals, and the orchestration planner selects relevant stages and their prerequisites. Small self-contained tasks can stay with the original engine and a final audit; a complex integration may need research, requirements, strategy, critique and dependency planning.
+One request, a proportional workflow. Since v5.1 the entry point links to [operation-specific dispatch cards](skills/skill-prompt-architect/dispatch/) instead of loading every optional operation into the initial instructions. The host identifies material task signals, and the orchestration planner selects relevant stages and their prerequisites. Small self-contained tasks can stay with the lifecycle guard, original engine and a final audit; a complex integration may need research, requirements, strategy, critique and dependency planning.
 
 | Request | Behavior |
 | --- | --- |
-| Ordinary prompt generation | Adaptive orchestration, existing mode preference or Full default |
-| Direct Light, Full or Auto | Existing v4.5 workflow; explicitly requested modules only (normal factual research still applies) |
-| Light, Full or Auto with orchestration | Adaptive stages around the resolved original engine |
+| Ordinary prompt generation | Adaptive orchestration, Hybrid lifecycle and Auto engineering defaults |
+| Direct Light/Full or explicit direct policy | Direct engine workflow with lifecycle guard; explicitly requested optional modules only (normal factual research still applies) |
+| Light/Full with orchestration or explicit Auto | Adaptive stages around the resolved original engine |
 | Standalone research, benchmarking, memory or planning | Existing independent operation; no unrelated prompt |
 
-The final auditor re-runs the selected module validators against a shared requirements baseline and the actual final prompt. Missing ledgers, incompatible upstream evidence, unresolved material issues, stale fingerprints, and unverified target-token counts block the corresponding readiness claim. The host must still assess meaning, actual evidence, permissions and the original engine's own audit. It does not invoke models, browse, execute tasks, install skills or enable memory by itself. Benchmarks and optimization remain explicit, separately authorized experiments.
+New orchestration records use schema 2, binding the lifecycle request and review to the final prompt. Historical schema 1 records remain replayable. The final auditor re-runs the selected module validators against a shared requirements baseline and the actual final prompt. Missing ledgers, incompatible upstream evidence, unresolved material issues, stale fingerprints, and unverified target-token counts block the corresponding readiness claim. The host must still assess meaning, actual evidence, permissions and the original engine's own audit. It does not invoke models, browse, execute tasks, install skills or enable memory by itself. Benchmarks and optimization remain explicit, separately authorized experiments.
 
 <details>
 <summary><strong>Orchestration CLI and contract</strong></summary>
@@ -548,11 +787,11 @@ The host performs authorized discovery. The script validates declared evidence, 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/routing-dark.svg" />
-    <img src="assets/readme/routing-light.svg" alt="Auto routes an explicit request to either Light or Full, using matched outcomes, confirmed preferences and task signals. The two engines remain independent." width="100%" />
+    <img src="assets/readme/routing-light.svg" alt="Auto routes a default or explicit request to either Light or Full, using matched outcomes, confirmed preferences and task signals. The two engines remain independent." width="100%" />
   </picture>
 </p>
 
-Auto is an optional dispatcher, not a third generation engine. It uses declared task signals, confirmed scoped preferences and, when available, repeated controlled benchmark evidence for the exact task. A direct Light or Full request always takes priority. Full is still the default when no mode or saved preference is supplied.
+Auto is the default dispatcher, not a third generation engine. It uses declared task signals, confirmed scoped preferences and, when available, repeated controlled benchmark evidence for the exact task. A direct Light or Full request always takes priority. Without an explicit engine choice, Auto evaluates task signals, applicable evidence and confirmed preferences. Uncertain or complex tasks may resolve Full; ordinary tasks may resolve Light.
 
 > Use skill-prompt-architect in Auto mode. Choose the most suitable engine for my task, using my confirmed preferences and relevant evidence. Explain the choice without changing the original workflows.
 
@@ -613,11 +852,11 @@ An optional local learning layer personalizes future prompts using confirmed pre
 
 > Remember that for Python I prefer pyproject.toml and strict typing.
 
-> Save Light as my default selection mode. Use Full only when I explicitly request it.
+> Save Light as my preferred engineering engine for ordinary tasks.
 
 > Record positive feedback for run ID &lt;ID&gt;: the generated API was exceptional. I have not supplied test evidence.
 
-One-time mode requests never change saved preferences. A persistent default requires enabled memory. Strategies and reflections are isolated by selection mode; older Light experiences are retained but excluded from the restored Light strategy/reflection retrieval. Confirmed preferences and Full history remain available.
+One-time mode requests never change saved preferences. A persistent routing preference requires enabled memory; it is an input to Auto, not a replacement for the Auto policy. Strategies and reflections are isolated by selection mode; older Light experiences are retained but excluded from the restored Light strategy/reflection retrieval. Confirmed preferences and Full history remain available.
 
 <details>
 <summary><strong>CLI commands and memory management</strong></summary>
@@ -635,7 +874,7 @@ python scripts/evolution.py set-pref project_configuration pyproject.toml --lang
 python scripts/evolution.py context --domain software --stack python fastapi
 ```
 
-Set or inspect a default selection mode:
+Set or inspect a confirmed engine preference:
 
 ```bash
 python scripts/evolution.py set-pref selection_mode Light
@@ -661,7 +900,7 @@ The SQLite database lives outside the repository and installed skill:
 Updates preserve memory if this directory is retained. No raw prompts, source code, secrets, or command output are stored. SQLite provides transactions but this package does not encrypt the database. Keep the database and its exports out of Git.
 
 Positive feedback alone cannot promote a strategy: repeated outcomes and observed checks are required. Current instructions and mandatory coverage requirements outrank learned preferences. No automatic source modifications, model training, or memory activation take place. The CLI validates declared metadata, not downstream truth or LLM compliance.
-  
+
 ## Validation
 
 The release runner executes the structural check and each trusted local test module in a separate process, reports timeouts and failures without treating them as passes, and does not require an LLM or network access.

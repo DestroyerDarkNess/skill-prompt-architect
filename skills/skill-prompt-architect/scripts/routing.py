@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in deterministic mode routing; no generation, execution or memory writes."""
+"""Deterministic Auto-default mode routing; no generation, execution or memory writes."""
 import argparse
 import sys
 import benchmark as bm
@@ -35,8 +35,6 @@ def route(request, evidence=None):
     bm.require(isinstance(signals, list) and all(isinstance(s, str) and s in SIGNALS for s in signals) and len(set(signals)) == len(signals), 'invalid task signals')
     if requested in MODES:
         mode, reason = requested, 'explicit-mode'
-    elif requested is None:
-        mode, reason = (preference, 'confirmed-preference') if preference else ('Full', 'legacy-default')
     elif 'exhaustive-coverage' in signals:
         mode, reason = 'Full', 'explicit-exhaustive-coverage'
     elif evidence in MODES:
@@ -48,7 +46,7 @@ def route(request, evidence=None):
     else:
         mode, reason = 'Light', 'pragmatic-task-routing'
     return {'schema': 1, 'kind': 'mode-decision', 'requested': requested, 'selection_mode': mode,
-            'reason': reason, 'signals': signals, 'evidence_mode': evidence if requested == 'Auto' else None,
+            'reason': reason, 'signals': signals, 'effective_request': requested or 'Auto', 'evidence_mode': evidence if requested in (None, 'Auto') else None,
             'limitations': ['Task signals and preference are operator/agent declarations, not automatic semantic classification.', 'Benchmark reports are local and not tamper-proof; only the tested case is covered.', 'A routing decision does not guarantee downstream quality or change coverage gates.']}
 
 
@@ -62,9 +60,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         request = bm.load(args.input)
-        # Explicit choices and legacy behavior never consult empirical evidence.
+        # Explicit engine choices never consult empirical evidence.
         result = route(request)
-        if request['requested'] == 'Auto' and any((args.case, args.light, args.full)):
+        if request['requested'] in (None, 'Auto') and any((args.case, args.light, args.full)):
             bm.require(all((args.case, args.light, args.full)), 'provide case, light and full together')
             result = route(request, empirical(args.case, [bm.load(p) for p in args.light], [bm.load(p) for p in args.full]))
         bm.write_report(result, args.output)

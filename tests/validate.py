@@ -16,7 +16,10 @@ cards = {p.stem: p.read_text(encoding='utf-8') for p in (SKILL / 'dispatch').glo
 card_hashes = json.loads((ROOT / 'tests/dispatch-v5.0-baseline.json').read_text(encoding='utf-8'))
 # Normalize only the link rebase; preserve the entire old paragraph and heading.
 actual_card_hashes = {name: hashlib.sha256(body.replace('](../', '](').encode('utf-8')).hexdigest() for name, body in cards.items()}
-check(actual_card_hashes == card_hashes, 'v5.0 dispatch card baseline')
+routing_patch = json.loads((ROOT / 'tests/routing-default-patch.json').read_text())
+check(routing_patch['original_sha256'] == card_hashes['routing'], 'original routing baseline retained')
+card_hashes['routing'] = routing_patch['patched_sha256']
+check(actual_card_hashes == card_hashes, 'v5.0 dispatch cards with Auto-default routing patch')
 for name in cards:
     check(f'dispatch/{name}.md' in dispatcher, f'unlinked dispatch card {name}')
 policy = dispatcher + '\n' + '\n'.join(cards.values())
@@ -32,7 +35,7 @@ match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets|evolution)/[^)]+)\)', full)
 check(len(set(paths)) == 13, 'reference index coverage')
-check("version: '5.2.2'" in front, 'version metadata')
+check("version: '5.5.0'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -43,7 +46,7 @@ for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'reference
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g' in readme, 'optional generic install command')
-check('**v5.2.2**' in readme, 'README version')
+check('**v5.5.0**' in readme, 'README version')
 check('npx skills@latest list -g' in readme and 'native installation/loading mechanism' in readme, 'optional generic verification and native installation')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
@@ -67,7 +70,7 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in range(1, 167):
+for n in range(1, 187):
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
@@ -109,9 +112,9 @@ check('Optional context budgeting and external gap discovery (independent operat
 for file in ('scripts/routing.py', 'scripts/optimize.py', 'routing/workflow.md', 'optimization/workflow.md', 'optimization/cli.md'):
     check((SKILL / file).is_file(), f'v4.0 module {file}')
 check((ROOT / 'tests/test_routing.py').is_file() and (ROOT / 'tests/test_optimization.py').is_file(), 'v4.0 regression tests')
-check('For explicit Auto mode only' in policy and 'No automatic LLM invocation' in policy, 'optional v4.0 dispatch')
+check('For Auto (default or explicit)' in policy and 'No automatic LLM invocation' in policy, 'optional v4.0 dispatch')
 print(f'PASS: {len(actual_hashes)} Light files verified (8 exact originals, 2 discovery-only patched); isolated workflow dispatch.')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 166 regression scenario definitions.')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 186 regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')
 for file in ('scripts/research.py', 'research/workflow.md', 'research/ledger.md'):
@@ -148,14 +151,14 @@ for theme in ('light', 'dark'):
 for file in ('scripts/orchestration.py', 'orchestration/workflow.md', 'orchestration/ledger.md'):
     check((SKILL / file).is_file(), f'v5.0 module {file}')
 check((ROOT / 'tests/test_orchestration.py').is_file(), 'orchestration tests')
-check('adaptive orchestration by default' in dispatcher and 'direct Light, Full or Auto request without orchestration' in dispatcher, 'adaptive/direct routing')
+check('adaptive orchestration by default' in dispatcher and 'direct Light or Full request without orchestration' in dispatcher, 'adaptive/direct routing')
 for theme in ('light', 'dark'):
     check((ROOT / f'assets/readme/orchestration-{theme}.svg').is_file(), f'orchestration artwork {theme}')
 print('PASS: v5.0 orchestration references and dispatch policy.')
 for filename in ('tests/release_check.py', 'tests/test_release.py', 'tests/host-evaluation.md'):
     check((ROOT / filename).is_file(), f'missing release resource {filename}')
 check(len(cards) == 13, 'all optional dispatch cards retained')
-print('PASS: 13 hash-checked dispatch cards; release resources present.')
+print('PASS: 13 hash-checked dispatch cards (routing policy patched); release resources present.')
 
 for filename in ('scripts/behavior.py', 'behavior/workflow.md', 'behavior/cli.md', 'behavior/adapters/opencode.py'):
     check((SKILL / filename).is_file(), f'missing behavior resource {filename}')
@@ -175,3 +178,21 @@ check((SKILL / 'references/host-discovery.md').is_file(), 'shared host-neutral d
 check((ROOT / 'tests/test_host_discovery.py').is_file(), 'host discovery regression tests')
 check('Mandatory portability invariant' in dispatcher, 'unconditional portability policy')
 print('PASS: v5.2.2 host-neutral discovery resources.')
+
+for filename in ('scripts/lifecycle.py', 'lifecycle/workflow.md', 'lifecycle/ledger.md'):
+    check((SKILL / filename).is_file(), f'missing lifecycle resource {filename}')
+check((ROOT / 'tests/test_lifecycle.py').is_file(), 'lifecycle tests')
+check('Engineering mode defaults to Auto; project lifecycle defaults to Hybrid' in dispatcher, 'new defaults')
+check('schema 2' in dispatcher and 'lifecycle/workflow.md' in dispatcher, 'mandatory lifecycle dispatch')
+check('## Release Highlights' not in readme and '## Repository Layout' not in readme, 'obsolete README sections removed')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/lifecycle-{theme}.svg').is_file(), f'lifecycle artwork {theme}')
+print('PASS: v5.4.0 independent lifecycle and Auto-default routing resources.')
+
+for filename in ('scripts/prompt_hook.py', 'hooks/workflow.md', 'hooks/protocol.md'):
+    check((SKILL / filename).is_file(), f'missing hook resource {filename}')
+check((ROOT / 'tests/test_prompt_hook.py').is_file(), 'prompt hook tests')
+check('Manual generation remains the default' in dispatcher and 'Never recursively intercept compiler calls' in dispatcher, 'optional hook dispatch')
+for theme in ('light', 'dark'):
+    check((ROOT / f'assets/readme/hooks-{theme}.svg').is_file(), f'hook artwork {theme}')
+print('PASS: v5.5.0 optional host-neutral prompt hook resources.')

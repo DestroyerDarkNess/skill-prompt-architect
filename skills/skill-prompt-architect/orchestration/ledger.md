@@ -13,8 +13,9 @@ Both commands accept `-` for stdin, return JSON on stdout, and use exit 0 for pl
 
 ```json
 {
-  "schema": 1,
+  "schema": 2,
   "scope": "example-project",
+  "lifecycle": {"schema": 1, "scope": "example-project", "requested": null, "state": "new", "change": "build", "inspection": "supplied", "basis": "User requested a new project."},
   "requested_mode": null,
   "resolved_mode": "Full",
   "policy": "adaptive",
@@ -24,7 +25,7 @@ Both commands accept `-` for stdin, return JSON on stdout, and use exit 0 for pl
 }
 ```
 
-The host resolves the mode using the dispatcher and existing routing workflow. `requested_mode` is null, `Light`, `Full`, or `Auto`; `resolved_mode` is Light or Full. The CLI rejects changing an explicit engine but does not replace the existing routing/evidence policy. `policy` is `adaptive` or `direct`; direct only schedules explicitly requested enhancements and their prerequisites. `scope` is a non-sensitive identifier. `research_access` is `none`, `local` (authorized supplied materials/environment), or `public` (authorized local and public read-only investigation). It is not an authorization token. The host must confirm actual access and permissions.
+The host resolves the mode using the dispatcher and existing routing workflow. `requested_mode` is null (Auto default), `Light`, `Full`, or `Auto`; `resolved_mode` is Light or Full. The CLI rejects changing an explicit engine but does not replace the existing routing/evidence policy. `policy` is `adaptive` or `direct`; direct only schedules explicitly requested enhancements and their prerequisites. `scope` is a non-sensitive identifier. `research_access` is `none`, `local` (authorized supplied materials/environment), or `public` (authorized local and public read-only investigation). It is not an authorization token. The host must confirm actual access and permissions.
 
 | Signal | Meaning | Adaptive stages |
 | --- | --- | --- |
@@ -39,13 +40,13 @@ The host resolves the mode using the dispatcher and existing routing workflow. `
 | `context_limit` | Actual target context constraint | Context budget |
 | `specialist_gap` | Real missing specialist after native discovery | Advisory gap search if authorized |
 
-Allowed `requested_modules`: `requirements`, `research`, `strategy`, `planning`, `critic`, `consistency`, `context_budget`, `skill_gaps`. Any selected research, strategy, planning, critic, consistency or context budget requires the same requirements baseline. Strategy requires research. Simple adaptive tasks may select only `engine` and `final_handoff`. Explicitly requested gap search without public access is blocked; an incidental gap without permission stays advisory. Research without necessary access is blocked. `plan` returns ordered stages and reason codes, not an executed workflow.
+Allowed `requested_modules`: `requirements`, `research`, `strategy`, `planning`, `critic`, `consistency`, `context_budget`, `skill_gaps`. Any selected research, strategy, planning, critic, consistency or context budget requires the same requirements baseline. Strategy requires research. Schema 2 project tasks include a lifecycle stage before design. Non-project tasks may select only `engine` and `final_handoff`. Historical schema 1 (without lifecycle) remains replayable, not valid for new generation. Explicitly requested gap search without public access is blocked; an incidental gap without permission stays advisory. Research without necessary access is blocked. `plan` returns ordered stages and reason codes, not an executed workflow.
 
 ## Delivery audit
 
 The root object has exactly these keys:
 
-- `schema`: 1.
+- `schema`: 2 for new generation; must match the request schema.
 - `request`: the exact request object above.
 - `plan_sha256`: `research.digest(plan(request))` (canonical sorted compact JSON SHA-256; not raw file bytes).
 - `prompt`: actual final master prompt text.
@@ -54,6 +55,7 @@ The root object has exactly these keys:
 
 | Ledger key | Value |
 | --- | --- |
+| `lifecycle` | Exact final [lifecycle audit ledger](../lifecycle/ledger.md) for the selected lifecycle stage; its request and prompt must match this delivery. |
 | `requirements` | Existing [requirements baseline](../requirements/ledger.md) with matching scope. |
 | `research` | Existing [research ledger](../research/ledger.md) with matching scope. |
 | `strategy` | Existing [strategy ledger](../strategy/ledger.md) embedding exact baseline and research digests. |
