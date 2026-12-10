@@ -35,7 +35,7 @@ match = re.search(r'^description: >-\n((?:  .+\n)+)', front, re.M)
 check(match and 0 < len(' '.join(line.strip() for line in match.group(1).splitlines())) <= 1024, 'description length')
 paths = re.findall(r'\]\(((?:references|assets|evolution)/[^)]+)\)', full)
 check(len(set(paths)) == 13, 'reference index coverage')
-check("version: '5.5.5'" in front, 'version metadata')
+check("version: '5.6.0'" in front, 'version metadata')
 for path in paths:
     check((SKILL / path).is_file(), f'missing reference {path}')
 techniques = (SKILL / 'references/techniques.md').read_text(encoding='utf-8')
@@ -46,7 +46,7 @@ for file in [ROOT / 'README.md', ROOT / 'tests/scenarios.md', SKILL / 'reference
     check(file.is_file(), f'missing file {file.name}')
 readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 check('npx skills@latest add DestroyerDarkNess/skill-prompt-architect -g' in readme, 'optional generic install command')
-check('**v5.5.5**' in readme, 'README version')
+check('**v5.6.0**' in readme, 'README version')
 check('npx skills@latest list -g' in readme and 'native installation/loading mechanism' in readme, 'optional generic verification and native installation')
 engineering = (SKILL / 'references/software-engineering.md').read_text(encoding='utf-8')
 required_dimensions = {
@@ -70,7 +70,7 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in range(1, 206):
+for n in list(range(1, 179)) + list(range(206, 219)):
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
@@ -114,7 +114,7 @@ for file in ('scripts/routing.py', 'scripts/optimize.py', 'routing/workflow.md',
 check((ROOT / 'tests/test_routing.py').is_file() and (ROOT / 'tests/test_optimization.py').is_file(), 'v4.0 regression tests')
 check('For Auto (default or explicit)' in policy and 'No automatic LLM invocation' in policy, 'optional v4.0 dispatch')
 print(f'PASS: {len(actual_hashes)} Light files verified (8 exact originals, 2 discovery-only patched); isolated workflow dispatch.')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 205 regression scenario definitions.')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 191 regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')
 for file in ('scripts/research.py', 'research/workflow.md', 'research/ledger.md'):
@@ -189,20 +189,13 @@ for theme in ('light', 'dark'):
     check((ROOT / f'assets/readme/lifecycle-{theme}.svg').is_file(), f'lifecycle artwork {theme}')
 print('PASS: v5.4.0 independent lifecycle and Auto-default routing resources.')
 
-for filename in ('scripts/prompt_hook.py', 'hooks/workflow.md', 'hooks/protocol.md'):
-    check((SKILL / filename).is_file(), f'missing hook resource {filename}')
-check((ROOT / 'tests/test_prompt_hook.py').is_file(), 'prompt hook tests')
-check('Manual generation remains the default' in dispatcher and 'Never recursively intercept compiler calls' in dispatcher, 'optional hook dispatch')
-for theme in ('light', 'dark'):
-    check((ROOT / f'assets/readme/hooks-{theme}.svg').is_file(), f'hook artwork {theme}')
-print('PASS: v5.5.5 optional host-neutral prompt hook resources.')
-
-for file in ('scripts/install_hook.py', 'scripts/compiler_bridge.py', 'hooks/install.md', 'hooks/integrations/host_hook.py', 'hooks/integrations/opencode-common.js', 'hooks/integrations/opencode-v1.js', 'hooks/integrations/opencode-v2.js'):
-    check((SKILL / file).is_file(), f'missing integration resource {file}')
-check((ROOT / 'tests/test_hook_integration.py').is_file(), 'hook integration tests')
-check('same-turn activation' in dispatcher and 'not a separate pre-LLM compilation' in dispatcher, 'explicit inline/strict boundary')
-print('PASS: optional multi-host integration and compiler bridge resources.')
-
-check((ROOT / "install.ps1").is_file(), "hook-only PowerShell installer")
-check((ROOT / "tests/test_one_step_install.py").is_file(), "hook-only installation regression tests")
-print("PASS: hook-only installation resources.")
+for filename in ('scripts/operation.py', 'operation/workflow.md', 'operation/ledger.md'):
+    check((SKILL / filename).is_file(), f'missing native operation resource {filename}')
+check((ROOT / 'tests/test_operation.py').is_file(), 'native operation tests')
+check('Direct is the default operation; Prompt is an explicit output request' in dispatcher, 'native default')
+check('operation/workflow.md' in dispatcher, 'operation contract')
+for retired in ('hooks', 'scripts/prompt_hook.py', 'scripts/install_hook.py', 'scripts/compiler_bridge.py'):
+    check(not (SKILL / retired).exists(), f'retired integration present: {retired}')
+check(not (ROOT / 'install.ps1').exists(), 'retired installer')
+check('Automatic Prompt Hook' not in readme, 'retired README feature')
+print('PASS: native Direct/Prompt operation; retired integration absent.')

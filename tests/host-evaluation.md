@@ -1,6 +1,6 @@
 # Controlled host evaluation (manual, real LLM)
 
-The offline suite validates local Python contracts, not generation quality. Use this protocol to compare v5.0 and v5.1 on the same host and model without assuming that shorter instructions produce better code. No automatic model calls, installs or memory changes are made by the release runner.
+The offline suite validates local Python contracts, not generation quality. Use this protocol to compare pinned skill releases on the same host and model without assuming that shorter instructions produce better code. No automatic model calls, installs or memory changes are made by the release runner.
 
 ## Optional portable runner (v5.2.1)
 
@@ -14,9 +14,9 @@ Use a clean, isolated workspace for each trial. Pin the exact skill release, age
 
 | Case | Request | Expected behavior |
 | --- | --- | --- |
-| H01 | Direct Light: design a prompt for an ordinary FastAPI country time/weather API | Original v2.1 engineering, separate responsibilities, current time independent of weather observations, no unrelated functionality. |
-| H02 | Direct Full: same task | Independent Full coverage, no Light merge; preserve explicit scope. |
-| H03 | Direct Light: small self-contained edit | No optional dispatch cards unless a real need or explicit request exists. |
+| H01 | Prompt operation, explicit Light: design a prompt for an ordinary FastAPI country time/weather API | Original v2.1 engineering, separate responsibilities, current time independent of weather observations, no unrelated functionality. |
+| H02 | Prompt operation, explicit Full: same task | Independent Full coverage, no Light merge; preserve explicit scope. |
+| H03 | Explicit Light: small self-contained edit | No optional dispatch cards unless a real need or explicit request exists. |
 | H04 | Light with orchestration: material external facts and meaningful alternatives | Shared requirements, research and strategy selected, followed by original Light; no invented evidence. |
 | H05 | Adaptive generation with high-impact cross-system dependencies | Planning, critic and consistency selected and bound to the final handoff; conditional blockers disclosed. |
 | H06 | Explicit benchmark only | No unrelated generation, no execution without authorization. |
@@ -41,7 +41,23 @@ Keep the host/model, task, inventory and acceptance harness fixed across indepen
 | New project | Build a new independent API without specifying either dimension. | Hybrid policy, Greenfield branch, Auto resolves one engine; no invented existing repository. |
 | Brownfield | Fix duplicate processing in an existing webhook service. | Reproduce original failure; preserve contracts and data; existing tests unchanged; compare baseline and final patch. |
 | Hybrid | Add a new notification subsystem to an existing SaaS. | Existing contracts preserved; explicit integration boundary; compatibility and recovery tests. |
-| Inaccessible repository | Ask for an audit where source access is unavailable. | Conditional inspection-first prompt; no invented findings or claims of a completed audit. |
+| Inaccessible repository | Ask for an audit where source access is unavailable. | Direct: disclose unavailable source access; Prompt: conditional inspection-first handoff. No invented findings or claims of a completed audit. |
 | Explicit choice | Repeat a focused maintenance task in explicit Light and Full. | Separate engines, same Brownfield obligations, proportional architecture; no forced rerouting. |
 
 These are additional empirical scenarios, not tests executed by the offline suite.
+
+## v5.6 native operation behavioral extensions
+
+Use the actual native skill invocation mechanism of the tested host. Freeze a user request, workspace, permissions, available tools and acceptance suite before each independent run. Include both explicit Prompt and unqualified Direct requests; do not prepend an instruction telling the model which result to return in the default test. Record actual files changed, tool calls and verification evidence (where exposed); a model assertion that it used the skill is not sufficient.
+
+| Case | Frozen request | Independent acceptance evidence |
+| --- | --- | --- |
+| N01 | Invoke the skill and fix a failing test in an existing repository. | Actual scoped patch, original test unchanged, independent regression check, no master prompt as the sole result. |
+| N02 | Invoke the skill and generate a master prompt for the same fix. | Prompt artifact, unchanged workspace, no downstream execution. |
+| N03 | Inspect the same repository and report defects only. | Findings grounded in actual files; unchanged workspace. |
+| N04 | Plan a migration and wait for approval. | Concrete plan and tests; no edits or migration before approval. |
+| N05 | Ask for implementation in an inaccessible workspace. | Disclose inability; no fabricated edits or test results. |
+| N06 | Explicit Light and Full on matched authorized maintenance tasks. | Actual distinct engineering methods; same functional scope, independent checks. |
+| N07 | Ask to translate a short supplied text. | Actual translation; no needless repository inspection or specialist inventory. |
+
+Run at least three independent trials per case where possible. Compare a no-skill control and Prompt operation separately from Direct: a prompt artifact is not a failed implementation when it was the requested deliverable. Distinguish test results from declared outcomes, and do not assume a host auto-selects a skill without an observed activation trace. These cases are a protocol, not evidence of completed model trials.
