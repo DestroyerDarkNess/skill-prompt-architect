@@ -41,7 +41,7 @@ Use skill-prompt-architect. Fix the failing tests in this repository,
 identify the root cause, preserve public contracts, and verify the fix.
 ```
 
-The agent applies the selected workflow and relevant specialists internally, performs the authorized work, and reports actual outcomes. It does not return a master prompt as an intermediate step. If you want only a prompt, explicitly ask for it. Read-only requests remain read-only; implementation, approval gates and host permissions remain independent of skill activation.
+In Direct, the agent reviews the effective skill inventory for the current workspace, compares relevant specialists, and loads the selected skills before using them. It delivers the requested work and briefly reports which skills contributed or why none was used. For a plan, it distinguishes skills already applied from those recommended for later work. Prompt uses the same selection process for the intended target but produces an instruction artifact instead of performing the downstream task. Read-only requests remain read-only; implementation, approval gates and host permissions remain independent of skill activation.
 
 See the [native operation contract](skills/skill-prompt-architect/operation/workflow.md) and [optional operation ledger](skills/skill-prompt-architect/operation/ledger.md). The latter validates declared preflight and outcome records; it does not execute work or prove a test passed.
 

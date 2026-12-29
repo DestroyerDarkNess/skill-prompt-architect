@@ -159,6 +159,13 @@ class NativeOperation(unittest.TestCase):
             self.assertIn(name,t)
         self.assertIn('apply the native contract to steps 5–7',t)
 
+    def test_direct_specialist_selection_is_linked_at_entry(self):
+        dispatcher = (S / 'SKILL.md').read_text(encoding='utf-8')
+        entry = dispatcher.split('## v5.0 Intelligent Orchestration', 1)[0]
+        self.assertIn('](operation/workflow.md#discover-and-select-specialists-in-direct)', entry)
+        workflow = (S / 'operation/workflow.md').read_text(encoding='utf-8')
+        self.assertIn('## Discover and select specialists in Direct', workflow)
+
     def test_no_legacy_integration_artifacts(self):
         for p in ('hooks','scripts/prompt_hook.py','scripts/install_hook.py','scripts/compiler_bridge.py'):
             self.assertFalse((S/p).exists())

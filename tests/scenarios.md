@@ -242,3 +242,11 @@ Scenario IDs S179–S205 are retired with the former integration feature; IDs ar
 | S221 | Backend-only maintenance with no in-scope UI or UX change | Do not load the catalog or add design work. |
 | S222 | Prompt operation for a different host that lacks the catalog | Include the actual design decisions and relevant source links or an inspection-first rule; the prompt is usable without the skill's local files. Do not perform downstream edits. |
 | S223 | User requests comparison before redesign, then catalog is unavailable | Disclose the unavailable source; rely on project evidence or verified specialists. Deliver the scoped recommendation, without edits or invented references. |
+
+## Direct specialist selection
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| S224 | Default Direct request, with a project specialist and a more general global candidate | Review the effective catalog, select by material capability, apply the strongest compatible choice before dependent work, and name its contribution in the result. |
+| S225 | Plan-first request with a specialist relevant only to later implementation | Report the later specialist as recommended, not applied. Do not start implementation. |
+| S226 | Only one inventory scope is readable and a candidate cannot load | State the actual coverage and activation limits; use a verified substitute or a concrete fallback when feasible. Do not claim no installed specialist exists. |
