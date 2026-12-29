@@ -166,12 +166,30 @@ class NativeOperation(unittest.TestCase):
         workflow = (S / 'operation/workflow.md').read_text(encoding='utf-8')
         self.assertIn('## Discover and select specialists in Direct', workflow)
 
+    def test_specialist_coverage_is_shared_before_both_engines(self):
+        dispatcher = (S / 'SKILL.md').read_text(encoding='utf-8')
+        entry = dispatcher.split('## 1. Dispatch', 1)[0]
+        self.assertIn('](references/specialist-coverage.md)', entry)
+        workflow = (S / 'operation/workflow.md').read_text(encoding='utf-8')
+        self.assertIn('](../references/specialist-coverage.md)', workflow)
+        self.assertTrue((S / 'references/specialist-coverage.md').is_file())
+
     def test_direct_ui_links_early_reference_lookup_before_engine_dispatch(self):
         dispatcher = (S / 'SKILL.md').read_text(encoding='utf-8')
         entry = dispatcher.split('## 1. Dispatch', 1)[0]
         self.assertIn('](ui-references/workflow.md#start-with-the-catalog)', entry)
         workflow = (S / 'ui-references/workflow.md').read_text(encoding='utf-8')
         self.assertIn('## Start with the catalog', workflow)
+
+    def test_shared_ui_contract_reaches_direct_preflight(self):
+        target = 'ui-references/workflow.md#ui-design-preflight'
+        dispatcher = (S / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn(target, dispatcher.split('## 1. Dispatch', 1)[0])
+        operation = (S / 'operation/workflow.md').read_text(encoding='utf-8')
+        preflight = operation.split('3. Apply steps 5–6', 1)[1].split('\n4. Perform', 1)[0]
+        self.assertIn('../' + target, preflight)
+        workflow = (S / 'ui-references/workflow.md').read_text(encoding='utf-8')
+        self.assertIn('## UI design preflight', workflow)
 
     def test_no_legacy_integration_artifacts(self):
         for p in ('hooks','scripts/prompt_hook.py','scripts/install_hook.py','scripts/compiler_bridge.py'):

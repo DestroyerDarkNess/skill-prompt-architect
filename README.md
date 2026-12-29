@@ -43,11 +43,15 @@ identify the root cause, preserve public contracts, and verify the fix.
 
 In Direct, the agent reviews the effective skill inventory for the current workspace, compares relevant specialists, and loads the selected skills before using them. It delivers the requested work and briefly reports which skills contributed or why none was used. For a plan, it distinguishes skills already applied from those recommended for later work. Prompt uses the same selection process for the intended target but produces an instruction artifact instead of performing the downstream task. Read-only requests remain read-only; implementation, approval gates and host permissions remain independent of skill activation.
 
+The [shared specialist coverage workflow](skills/skill-prompt-architect/references/specialist-coverage.md) covers all disciplines relevant to the deliverable: requirements, architecture, code, product design, risk, review and verification. Each selected skill has a phase, a concrete contribution and a check. A full-stack task covers both sides of the interface and their contract; a narrow task uses only the capabilities it needs.
+
 See the [native operation contract](skills/skill-prompt-architect/operation/workflow.md) and [optional operation ledger](skills/skill-prompt-architect/operation/ledger.md). The latter validates declared preflight and outcome records; it does not execute work or prove a test passed.
 
 ## Interface Design References
 
 For UI or UX work, the architect automatically consults its bundled [Awesome DESIGN.md catalog](skills/skill-prompt-architect/ui-references/catalog/index.txt). This covers new designs, reviews, fixes and improvements to existing interfaces, including small changes to components, flows or interactions. It selects or combines references according to the product, audience, surface and existing design system. A focused change may only need one reference to cross-check the affected pattern; an established project keeps its own visual direction.
+
+The UI preflight turns those references into screen layouts, theme tokens, a component strategy and interaction states before coding. It selects installed specialists for design and UX, components, web-platform guidance, engineering and final visual critique as applicable. For implementation, it checks the rendered UI and primary flow on desktop and mobile when the host supports it.
 
 ```text
 Use skill-prompt-architect. Propose a visual direction for this analytics dashboard.
