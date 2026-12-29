@@ -70,7 +70,7 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-scenario_ids = list(range(1, 179)) + list(range(206, 227))
+scenario_ids = list(range(1, 179)) + list(range(206, 228))
 for n in scenario_ids:
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):

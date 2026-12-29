@@ -166,6 +166,13 @@ class NativeOperation(unittest.TestCase):
         workflow = (S / 'operation/workflow.md').read_text(encoding='utf-8')
         self.assertIn('## Discover and select specialists in Direct', workflow)
 
+    def test_direct_ui_links_early_reference_lookup_before_engine_dispatch(self):
+        dispatcher = (S / 'SKILL.md').read_text(encoding='utf-8')
+        entry = dispatcher.split('## 1. Dispatch', 1)[0]
+        self.assertIn('](ui-references/workflow.md#start-with-the-catalog)', entry)
+        workflow = (S / 'ui-references/workflow.md').read_text(encoding='utf-8')
+        self.assertIn('## Start with the catalog', workflow)
+
     def test_no_legacy_integration_artifacts(self):
         for p in ('hooks','scripts/prompt_hook.py','scripts/install_hook.py','scripts/compiler_bridge.py'):
             self.assertFalse((S/p).exists())
