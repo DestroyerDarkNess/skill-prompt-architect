@@ -45,6 +45,18 @@ The agent applies the selected workflow and relevant specialists internally, per
 
 See the [native operation contract](skills/skill-prompt-architect/operation/workflow.md) and [optional operation ledger](skills/skill-prompt-architect/operation/ledger.md). The latter validates declared preflight and outcome records; it does not execute work or prove a test passed.
 
+## Interface Design References
+
+For UI or UX work, the architect automatically consults its bundled [Awesome DESIGN.md catalog](skills/skill-prompt-architect/ui-references/catalog/index.txt). This covers new designs, reviews, fixes and improvements to existing interfaces, including small changes to components, flows or interactions. It selects or combines references according to the product, audience, surface and existing design system. A focused change may only need one reference to cross-check the affected pattern; an established project keeps its own visual direction.
+
+```text
+Use skill-prompt-architect. Propose a visual direction for this analytics dashboard.
+Choose references from the bundled catalog, say what you would adapt from each,
+and check that the recommendation fits our existing components and brand.
+```
+
+The [workflow](skills/skill-prompt-architect/ui-references/workflow.md) works in Light and Full, in Direct and Prompt, without an internet connection or another installation. It honors existing UI conventions and leaves implementation to the scope of your request.
+
 ## Project Lifecycle
 
 **v5.6.0** — Native Agent Execution Architecture. In addition to operation, two independent dimensions: **Hybrid** is the default lifecycle policy, **Auto** is the default engineering mode. Neither implies execution permission.

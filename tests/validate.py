@@ -70,7 +70,8 @@ check('generic fallback is not a justification' in evaluation, 'specialist cover
 check('Summary-only mentions fail' in evaluation, 'activation hard gate')
 check('dependency direction' in engineering and 'dependency direction' in template, 'architecture artifact')
 check('before implementation' in template, 'test-first activation ordering')
-for n in list(range(1, 179)) + list(range(206, 219)):
+scenario_ids = list(range(1, 179)) + list(range(206, 224))
+for n in scenario_ids:
     check(f'| S{n:02d} |' in scenarios, f'missing regression scenario S{n:02d}')
 for file in SKILL.rglob('*.md'):
     for link in re.findall(r'\]\(([^)]+\.md)\)', file.read_text(encoding='utf-8')):
@@ -114,7 +115,7 @@ for file in ('scripts/routing.py', 'scripts/optimize.py', 'routing/workflow.md',
 check((ROOT / 'tests/test_routing.py').is_file() and (ROOT / 'tests/test_optimization.py').is_file(), 'v4.0 regression tests')
 check('For Auto (default or explicit)' in policy and 'No automatic LLM invocation' in policy, 'optional v4.0 dispatch')
 print(f'PASS: {len(actual_hashes)} Light files verified (8 exact originals, 2 discovery-only patched); isolated workflow dispatch.')
-print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, 191 regression scenario definitions.')
+print(f'PASS: {len(found)} engineering dimensions, 3 profiles, 2 selection modes, coverage/activation/architecture gates, {len(scenario_ids)} regression scenario definitions.')
 print(f'PASS: frontmatter, {len(set(paths))} reference links, {len(expected)} technique entries, README commands and scenario file.')
 print('Scope: structural checks only; CLI installation and LLM behavioral evaluation not executed.')
 for file in ('scripts/research.py', 'research/workflow.md', 'research/ledger.md'):
@@ -199,3 +200,17 @@ for retired in ('hooks', 'scripts/prompt_hook.py', 'scripts/install_hook.py', 's
 check(not (ROOT / 'install.ps1').exists(), 'retired installer')
 check('Automatic Prompt Hook' not in readme, 'retired README feature')
 print('PASS: native Direct/Prompt operation; retired integration absent.')
+
+ui_workflow = SKILL / 'ui-references/workflow.md'
+check('ui-references/workflow.md' in dispatcher, 'bundled UI references dispatch from the shared entrypoint')
+check(ui_workflow.is_file(), 'bundled UI references workflow')
+catalog = ui_workflow.parent / 'catalog'
+index = catalog / 'index.txt'
+check(index.is_file(), 'bundled UI references index')
+check((catalog / 'LICENSE').is_file(), 'upstream UI catalog license')
+entries = re.findall(r'^- \[[^\]]+\]\(([a-z0-9][a-z0-9.-]*\.txt)\) — \S', index.read_text(encoding='utf-8'), re.M)
+check(len(entries) == len(set(entries)) == 134, 'complete pinned UI references index with unique entries')
+check(set(entries) == {path.name for path in catalog.glob('*.txt') if path != index}, 'every indexed UI reference is available offline')
+for name in entries:
+    check((catalog / name).stat().st_size > 0, f'empty bundled UI reference: {name}')
+print('PASS: shared UI reference dispatch and licensed, offline catalog of 134 references.')

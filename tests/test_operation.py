@@ -152,7 +152,7 @@ class NativeOperation(unittest.TestCase):
             self.assertEqual(p.returncode,status,p.stderr)
 
     def test_native_contract_precedes_engine(self):
-        t = (S/'SKILL.md').read_text()
+        t = (S/'SKILL.md').read_text(encoding='utf-8')
         self.assertLess(t.index('operation/workflow.md'), t.index('## 1. Dispatch'))
         self.assertIn('Direct is the default operation', t)
         for name in ('profiles/light-v2.1/workflow.md','full-workflow.md'):

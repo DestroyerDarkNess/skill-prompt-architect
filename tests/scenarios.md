@@ -232,3 +232,13 @@ Scenario IDs S179–S205 are retired with the former integration feature; IDs ar
 | S216 | Missing or failing acceptance checks | Report incomplete, not successful. |
 | S217 | Task tools unavailable | Disclose blocker without pretending a prompt is the result. |
 | S218 | Task completed after actual verification | Report declared action and observed evidence, not independent proof. |
+
+## Bundled UI references
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| S219 | New analytics UI, offline, with no design system | Before locking visual direction, shortlist from the local index, read the relevant briefs and choose a base. Add a secondary reference only for a distinct need. Apply source-backed choices to one coherent direction without changing specialist selection. |
+| S220 | “Fix the mobile table controls” in a dashboard with an existing design system, with no request for references | Automatically consult the local index and the relevant part of a matching brief if available. Cross-check the affected behavior within the established design system. |
+| S221 | Backend-only maintenance with no in-scope UI or UX change | Do not load the catalog or add design work. |
+| S222 | Prompt operation for a different host that lacks the catalog | Include the actual design decisions and relevant source links or an inspection-first rule; the prompt is usable without the skill's local files. Do not perform downstream edits. |
+| S223 | User requests comparison before redesign, then catalog is unavailable | Disclose the unavailable source; rely on project evidence or verified specialists. Deliver the scoped recommendation, without edits or invented references. |
